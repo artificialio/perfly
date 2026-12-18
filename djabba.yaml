@@ -1,0 +1,3224 @@
+roots:
+  perfly:
+  - 0e4358a7-2159-473e-a44a-3b4af625d2e8
+020d228e-85af-401c-a418-cef639f3a36f:
+  name: Perf.Types.External.Test
+  content_type: haskell-type
+  description: |-
+    Represents a single test
+
+    Ported from Perf.Types.External.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import GHC.Generics (Generic)
+      import Data.Aeson (FromJSON)
+      import Data.Text (Text)
+
+      -- | Represents a single test
+      data T = Test
+        { -- | List of factors that affect the test
+          factors :: [M_fe559484_ee8d_4cbf_bd92_67b09e0a3640.T],
+          -- | List of metrics collected
+          metrics :: [M_5f939055_0771_434c_971f_8710417e205c.T]
+        } deriving (Generic, Show, Eq)
+      instance FromJSON T
+
+      -- Needs the instances and record fields of:
+      --   M_5f939055_0771_434c_971f_8710417e205c
+      --   M_fe559484_ee8d_4cbf_bd92_67b09e0a3640
+09487e21-a3af-4214-980d-bc9e06691672:
+  name: Perf.Web.Routes.getCommitR
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: M_7258938c_1df2_44a5_bf02_b72afa59909a.T -> M_54cc102c_1298_4573_9f71_911200afc710.Handler (Html ())
+      x hash = do
+        mcommit <- M_9de82821_0783_40bd_8373_8cdd19455e0c.x $ selectFirst [M_eb64936e_3be1_4db1_b67a_a8085b055a71.CommitHash ==. hash] []
+        case mcommit of
+          Nothing -> notFound
+          Just commit -> do
+            benchmarks <- M_9de82821_0783_40bd_8373_8cdd19455e0c.x $ M_3f96ee25_6a25_46e8_b7f8_d752481e20c6.x commit
+            M_6a8b22a8_67e8_4b34_8771_6a894680d3ba.x do
+              M_95e588af_2592_458a_9011_66fbafe39d09.x (coerce commit.entityVal.commitHash) do
+                M_6ba711c4_9137_4b3d_9eb5_adeb998cbf1c.x M_0ced8d7a_f9c2_42e6_bb7f_92c68cd878af.x benchmarks
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_7258938c_1df2_44a5_bf02_b72afa59909a
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+      --   M_4f214f41_a0e9_46b2_ba03_70b0a6044c91
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+      --   M_b2651f26_2308_44bf_a4c7_924ed89b3dd5
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+0b071872-5eee-4a8c-a13f-52bdaae32909:
+  name: Perf.Web.Plot.masterCommitOptions
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+        -- ^ Master keys loaded with the page, in historical order (oldest first).
+
+      -- | Selectable values for the master-commits control.
+      x :: Bool -> [Int]
+      x viewingMaster
+        | viewingMaster = [0, 1, 2, 3, 5, 10, 20, 30, 50, 100, 150, 200, 250, 300, 400, 500]
+        | otherwise = [0, 1, 2, 3, 5, 10, 20, 30, 50]
+0ced8d7a-f9c2-42e6-bb7f-92c68cd878af:
+  name: Perf.Web.Routes.generateSingleMetric
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: (M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit, M_eb64936e_3be1_4db1_b67a_a8085b055a71.Metric) -> Html ()
+      x (commit, metric) =
+        M_d7da04b4_8291_4c7f_9955_9d01af465436.x $ Map.singleton commit metric
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+0de32dc0-cc9f-4e51-9869-4cfcc5f1d69d:
+  name: Perf.DB.Materialize.BenchmarkSeries
+  content_type: haskell-type
+  description: Ported from Perf.DB.Materialize.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import qualified Data.List as List
+      import Data.List.NonEmpty (NonEmpty)
+      import qualified Data.List.NonEmpty as NonEmpty
+      import Data.Map (Map)
+      import qualified Data.Map as Map
+      import Data.Set (Set)
+      import qualified Data.Set as Set
+      import Data.Text (Text)
+      import Data.Traversable
+      import Database.Esqueleto.Experimental
+      import qualified Database.Persist as Persist
+
+      type T key metric =
+        Map M_e3ac2839_d53f_48e4_81a3_b30dd8191a15.T
+          (Map (Set M_b2651f26_2308_44bf_a4c7_924ed89b3dd5.T)
+            (Map M_f5a17b84_f4f3_45b1_abb0_f642e184033e.T
+              (Map key metric)))
+0e21c7c5-6a64-4ba4-b64d-7d3ccd9b7d81:
+  name: Perf.Web.Layout.headCommon_
+  content_type: haskell-value
+  description: Ported from Perf.Web.Layout.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.List qualified as List
+      import Data.Text (Text)
+      import Lucid.Base
+      import NeatInterpolation (trimming)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: Monad m => Text -> HtmlT m ()
+      x title =
+        head_ do
+          meta_ [charset_ "utf-8"]
+          meta_ [name_ "viewport", content_ "width=device-width, initial-scale=1"]
+          title_ $ toHtml title
+          style_ M_86c1dc4d_0e57_41a9_a5b8_7720da58fa79.x
+          script_
+            [ src_ "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js",
+              crossorigin_ "anonymous",
+              makeAttributes "referrerpolicy" "no-referrer"
+            ]
+            (mempty :: Text)
+0e4358a7-2159-473e-a44a-3b4af625d2e8:
+  name: Main.main
+  content_type: haskell-value
+  description: |-
+    The program's entry point: prints "Hello, World!", then makes SIGTERM stop the main thread, initializes the timer and runs the server (a339cf87-4a66-42d5-83aa-e82c4fbaa73d).
+
+    Ported from Main.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Criterion.Measurement
+      import System.Posix.Signals
+      import Control.Concurrent
+
+      x :: IO ()
+      x = do
+        putStrLn "Hello, World!"
+        me <- myThreadId
+        _ <- installHandler sigTERM (Catch (killThread me)) Nothing
+        initializeTime
+        M_a339cf87_4a66_42d5_83aa_e82c4fbaa73d.x
+13b568a9-7ce2-4fdc-9683-6ecf7e809426:
+  name: Perf.Web.Routes.shortNum
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: Double -> Html ()
+      x =
+        span_ [style_ "font-family: monospace"]
+          . toHtml
+          . T.pack
+          . printf @(Double -> String) "%.3f"
+1451c568-d7e8-4203-b168-baec3af4bce3:
+  name: Yesod.Lucid.instances:56
+  content_type: haskell-value
+  description: Ported from Yesod.Lucid. Instances only.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies, TypeSynonymInstances, FlexibleInstances, OverloadedStrings #-}
+      {-# OPTIONS_GHC -fno-warn-orphans #-}
+      import Data.Functor.Identity
+      import           Control.Monad.Reader
+      import           Data.Text (Text)
+      import           Lucid hiding (for_)
+      import           Lucid.Base
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+      import qualified Yesod as Y
+
+      instance ToContent (Html ()) where
+        toContent html =
+          Y.ContentBuilder (runIdentity (execHtmlT html))
+                           Nothing
+
+      -- This cell is its declarations above; x is only here to name it.
+      x :: ()
+      x = ()
+14574bc1-ee26-4658-92fb-c860fb7a10e8:
+  name: Perf.Web.Chart.chart_
+  content_type: haskell-value
+  description: Ported from Perf.Web.Chart.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.ByteString.Lazy as L
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Data.Text.Encoding qualified as T
+      import Lucid
+      import Lucid.Base (makeAttributes)
+
+      -- | Emit an empty plot container. The shared controls script in 'Perf.Web.Plot'
+      -- fills it with @Plotly.newPlot@ / @Plotly.react@ once it scrolls into view,
+      -- reading the points from the page-level plot data.
+      x :: M_9c5c9294_2a39_41ad_8feb_a977f4941680.T -> Html ()
+      x opts = do
+        div_
+          [ id_ opts.chartId,
+            class_ "benchmark-plot",
+            style_ $ "height: " <> T.pack (show opts.heightPx) <> "px;",
+            makeAttributes "data-traces" (M_f6a494a4_1522_423a_824e_cc8002347ef7.x opts.traces),
+            makeAttributes "data-layout" (M_f6a494a4_1522_423a_824e_cc8002347ef7.x opts.layout)
+          ]
+          (pure ())
+
+      -- Needs the instances and record fields of:
+      --   M_9c5c9294_2a39_41ad_8feb_a977f4941680
+1754475e-1a30-4551-b6e5-0dd734436080:
+  name: Perf.Web.Plot.plotColors
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      x :: [Text]
+      x = T.words "#4394E5 #87BB62 #876FD4 #F5921B #1f77b4 #ff7f0e #2ca02c #d62728"
+24c805ec-2c87-4901-8ea5-5f671ffeba2e:
+  name: Perf.Web.Plot.collectKeys
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      x :: Ord key => M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T key metric -> [key]
+      x benchmarks =
+        Set.toList $
+          Set.fromList $
+            concatMap (concatMap Map.keys . Map.elems) $
+              concatMap Map.elems $
+                Map.elems benchmarks
+
+      -- Needs the instances and record fields of:
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+297803af-b08b-4fee-84c8-0b2d480192c1:
+  name: Perf.Web.Routes.getBranchR
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: Text -> M_54cc102c_1298_4573_9f71_911200afc710.Handler (Html ())
+      x name = do
+        mbranch <- M_9de82821_0783_40bd_8373_8cdd19455e0c.x $ selectFirst [M_eb64936e_3be1_4db1_b67a_a8085b055a71.BranchName ==. name] []
+        case mbranch of
+          Nothing -> notFound
+          Just (Entity _branchId branch) -> do
+            mmaxGraph <- fmap (>>= (RIO.readMaybe @Int . T.unpack)) $ lookupGetParam "limit"
+            let maxGraph :: Int = fromMaybe 28 $ mmaxGraph
+                isMaster = name == "master"
+            -- The plots start with the default master window; the page fetches more
+            -- from MasterSeriesR when asked.
+            mplotData <- M_9de82821_0783_40bd_8373_8cdd19455e0c.x $ M_ae8756bd_200c_4894_9c3b_cc1cafb7e0cd.x name maxGraph (M_a8ce63a5_4035_480f_8d06_419e3e19af21.x isMaster)
+            tableCommits <-
+              if isMaster
+                then M_9de82821_0783_40bd_8373_8cdd19455e0c.x $ M_aae68d71_0fcc_4c76_adf0_963842d5c7bb.x "master" M_f4395ea0_9fef_4d26_94c0_879d10fc9858.x
+                else pure $ maybe [] (.tableCommitEntities) mplotData
+            M_6a8b22a8_67e8_4b34_8771_6a894680d3ba.x do
+              url <- asks (.url)
+              M_95e588af_2592_458a_9011_66fbafe39d09.x branch.branchName do
+                for_ mplotData \plotData ->
+                  generalizeHtmlT $
+                    M_9ec7edaa_3655_4b6d_a4be_e7c3c7de98a1.x
+                      (M_c39ff7df_50a7_41a2_90c6_2092c6a07931.MasterComparisonEnabled plotData.masterCommits)
+                      (Just (url M_54cc102c_1298_4573_9f71_911200afc710.MasterSeriesR))
+                      plotData.branchCommits
+                      plotData.benchmarks
+                h1_ "Commits"
+                table_ do
+                  let commitsNewestFirst = reverse tableCommits
+                      prevCommits = map Just (drop 1 commitsNewestFirst) <> repeat Nothing
+                  for_ (zip commitsNewestFirst prevCommits) \(Entity _ commit, mprev) -> do
+                    let mprevious = fmap (.entityVal) mprev
+                    tr_ do
+                      td_ $
+                        small_ $
+                          toHtml $
+                            show commit.commitCreatedAt
+                      td_ $
+                        a_ [href_ $ url $ M_54cc102c_1298_4573_9f71_911200afc710.BranchCommitR name commit.commitHash] $
+                          code_ $
+                            toHtml $
+                              commit.commitHash
+                      td_ $
+                        for_ mprevious \previous ->
+                          a_
+                            [ href_ $
+                                url $
+                                  M_54cc102c_1298_4573_9f71_911200afc710.CompareCommitsR previous.commitHash commit.commitHash
+                            ]
+                            $ "compare previous"
+                p_ $ small_ do
+                  "(limited to most recent "
+                  toHtml $ show $ if isMaster then M_f4395ea0_9fef_4d26_94c0_879d10fc9858.x else maxGraph
+                  " commits)"
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+      --   M_7258938c_1df2_44a5_bf02_b72afa59909a
+      --   M_4f214f41_a0e9_46b2_ba03_70b0a6044c91
+      --   M_cabda994_e6c8_46c5_a1db_285c771aeff1
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+      --   M_c39ff7df_50a7_41a2_90c6_2092c6a07931
+2b3d52c0-5e17-44f0-819c-8f5f35d9b414:
+  name: Perf.Web.Layout.staticLayout_
+  content_type: haskell-value
+  description: Ported from Perf.Web.Layout.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.List qualified as List
+      import Data.Text (Text)
+      import Lucid.Base
+      import NeatInterpolation (trimming)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: Text -> Html () -> Html ()
+      x title body =
+        doctypehtml_ do
+          M_0e21c7c5_6a64_4ba4_b64d_7d3ccd9b7d81.x title
+          body_ do
+            h1_ $ toHtml title
+            body
+2cd46c20-dab0-47d3-b975-0215841b2095:
+  name: Measure.measure
+  content_type: haskell-value
+  description: Ported from Measure.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Control.Monad.IO.Class
+      import Criterion.Measurement
+
+      x :: MonadIO m => m a -> m (Double, a)
+      x m = do
+        x <- liftIO getTime
+        a <- m
+        y <- liftIO getTime
+        pure (y - x, a)
+329a7ebb-c3a7-4f8f-88fb-0c570723fe3a:
+  name: Perf.Web.Plot.factorsSmall
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      x :: Set M_b2651f26_2308_44bf_a4c7_924ed89b3dd5.T -> Text
+      x = T.intercalate "," . map M_3f653d79_be2d_49cc_9055_38392cd7daed.x . Set.toList
+
+      -- Needs the instances and record fields of:
+      --   M_b2651f26_2308_44bf_a4c7_924ed89b3dd5
+39a9babc-f3b3-4386-904a-28e66b431efa:
+  name: Perf.DB.Materialize.DisplayMetric
+  content_type: haskell-type
+  description: Ported from Perf.DB.Materialize.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import qualified Data.List as List
+      import Data.List.NonEmpty (NonEmpty)
+      import qualified Data.List.NonEmpty as NonEmpty
+      import Data.Map (Map)
+      import qualified Data.Map as Map
+      import Data.Set (Set)
+      import qualified Data.Set as Set
+      import Data.Text (Text)
+      import Data.Traversable
+      import Database.Esqueleto.Experimental
+      import qualified Database.Persist as Persist
+
+      data T = DisplayMetric
+        { mean :: Double,
+          stddev :: Double
+        }
+        deriving (Eq, Show)
+3d6559d2-13df-4041-8f6d-0980a1e0f177:
+  name: Perf.Web.Chart.plotlyConfig
+  content_type: haskell-value
+  description: Ported from Perf.Web.Chart.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.ByteString.Lazy as L
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Data.Text.Encoding qualified as T
+      import Lucid
+      import Lucid.Base (makeAttributes)
+
+      -- | Shared Plotly config (also embedded in the plot-controls script).
+      x :: Value
+      x =
+        object
+          [ "responsive" .= True,
+            "modeBarButtonsToRemove" .= (["select2d", "lasso2d"] :: [Text])
+          ]
+3f653d79-be2d-49cc-9055-38392cd7daed:
+  name: Perf.Web.Plot.factorSmall
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      x :: M_b2651f26_2308_44bf_a4c7_924ed89b3dd5.T -> Text
+      x factor = T.concat [T.strip factor.name, "=", T.strip factor.value]
+
+      -- Needs the instances and record fields of:
+      --   M_b2651f26_2308_44bf_a4c7_924ed89b3dd5
+3f96ee25-6a25-46e8-b7f8-d752481e20c6:
+  name: Perf.DB.Materialize.materializeCommit
+  content_type: haskell-value
+  description: Ported from Perf.DB.Materialize.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import qualified Data.List as List
+      import Data.List.NonEmpty (NonEmpty)
+      import qualified Data.List.NonEmpty as NonEmpty
+      import Data.Map (Map)
+      import qualified Data.Map as Map
+      import Data.Set (Set)
+      import qualified Data.Set as Set
+      import Data.Text (Text)
+      import Data.Traversable
+      import Database.Esqueleto.Experimental
+      import qualified Database.Persist as Persist
+
+      -- Materialize a commit at a given timestamp into data we can work with.
+      x ::
+        Entity M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit ->
+        M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331.T
+          (Map M_e3ac2839_d53f_48e4_81a3_b30dd8191a15.T
+            (Map (Set M_b2651f26_2308_44bf_a4c7_924ed89b3dd5.T)
+              (Map M_f5a17b84_f4f3_45b1_abb0_f642e184033e.T
+                 (M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit, M_eb64936e_3be1_4db1_b67a_a8085b055a71.Metric))))
+      x commit = do
+        benchmarks0 <- Persist.selectList [M_eb64936e_3be1_4db1_b67a_a8085b055a71.BenchmarkCommitId Persist.==. commit.entityKey] [Persist.Desc M_eb64936e_3be1_4db1_b67a_a8085b055a71.BenchmarkCommitId]
+        benchmarks <- for benchmarks0 \(Entity benchmarkId benchmark) -> do
+          tests0 <- Persist.selectList [M_eb64936e_3be1_4db1_b67a_a8085b055a71.TestBenchmarkId Persist.==. benchmarkId] []
+          tests <- for tests0 \(Entity testId _) -> do
+            factors <- Persist.selectList [M_eb64936e_3be1_4db1_b67a_a8085b055a71.FactorTestId Persist.==. testId] []
+            metrics <- Persist.selectList [M_eb64936e_3be1_4db1_b67a_a8085b055a71.MetricTestId Persist.==. testId] []
+            pure (map (\factor -> M_b2651f26_2308_44bf_a4c7_924ed89b3dd5.GeneralFactor factor.entityVal.factorName
+                                                     factor.entityVal.factorValue)
+                      factors,
+                  map (.entityVal) metrics)
+          pure (benchmark, tests)
+        pure $ Map.fromList $
+          flip map benchmarks \(benchmark, tests) ->
+            (benchmark.benchmarkSubject,
+              Map.fromList $ flip map tests \(factors, metrics) ->
+                (Set.fromList factors,
+                 Map.fromList $
+                   flip map metrics \metric ->
+                     (metric.metricName,
+                       (commit.entityVal, metric)))
+              )
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+      --   M_b2651f26_2308_44bf_a4c7_924ed89b3dd5
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+44728369-51ed-4350-a8a4-1c1e9a5f912d:
+  name: Perf.Web.Plot.masterTickStyles
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      -- | Color the first N x-axis ticks green via CSS (survives Plotly resize redraws).
+      -- Plotly often inserts extra SVG siblings next to @g.xtick@, so we select the
+      -- first N ticks with @:nth-child(-n+N of g.xtick)@ rather than @:nth-child@.
+      x :: Text
+      x =
+        T.unlines
+          [ ".benchmark-plot[data-shown-master=\""
+              <> nText
+              <> "\"] g.xtick:nth-child(-n+"
+              <> nText
+              <> " of g.xtick) text { fill: #15803d !important; }"
+          | n <- M_0b071872_5eee_4a8c_a13f_52bdaae32909.x True
+          , n > 0
+          , let nText = T.pack (show n)
+          ]
+482e72cb-318b-4a4a-83f0-cc84071681ca:
+  name: Perf.Web.Plot.seriesJson
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      -- | @[[seriesKey, points]]@, where the points follow @keys@ and are
+      -- @[mean, stddev]@ or @null@ for a commit without that series.
+      x ::
+        Ord key =>
+        (metric -> Double) ->
+        (metric -> Double) ->
+        [key] ->
+        M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T key metric ->
+        Value
+      x metricMean metricStddev keys benchmarks =
+        toJSON
+          [ (M_5473b146_00b7_418c_92a3_70eb38a951a9.x subject metricLabel factors, map point keys)
+          | (subject, tests) <- Map.toList benchmarks,
+            (factors, metrics) <- Map.toList tests,
+            (metricLabel, metricMap) <- Map.toList metrics,
+            let point key = fmap (\metric -> [M_caa2a82e_5e74_4987_a234_b83bdb19284e.x (metricMean metric), M_caa2a82e_5e74_4987_a234_b83bdb19284e.x (metricStddev metric)]) (Map.lookup key metricMap),
+            any (`Map.member` metricMap) keys
+          ]
+
+      -- Needs the instances and record fields of:
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+      --   M_b2651f26_2308_44bf_a4c7_924ed89b3dd5
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+4b32f70e-57e1-456d-a149-e1a8ada4b427:
+  name: Perf.Web.Chart.plotlyConfigJson
+  content_type: haskell-value
+  description: Ported from Perf.Web.Chart.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.ByteString.Lazy as L
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Data.Text.Encoding qualified as T
+      import Lucid
+      import Lucid.Base (makeAttributes)
+
+      x :: Text
+      x = M_f6a494a4_1522_423a_824e_cc8002347ef7.x M_3d6559d2_13df_4041_8f6d_0980a1e0f177.x
+4e1f803b-d6ac-4e97-9e08-88bf1246dce5:
+  name: Perf.Web.Routes.getBranchesR
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: M_54cc102c_1298_4573_9f71_911200afc710.Handler (Html ())
+      x = do
+        master <- M_9de82821_0783_40bd_8373_8cdd19455e0c.x $ selectList @M_eb64936e_3be1_4db1_b67a_a8085b055a71.Branch [M_eb64936e_3be1_4db1_b67a_a8085b055a71.BranchName ==. "master"] []
+        branches <-
+          fmap (List.filter (not . T.isPrefixOf "gh-readonly-queue/" . (.entityVal.branchName))) $
+            M_9de82821_0783_40bd_8373_8cdd19455e0c.x $
+              selectList @M_eb64936e_3be1_4db1_b67a_a8085b055a71.Branch [M_eb64936e_3be1_4db1_b67a_a8085b055a71.BranchName !=. "master"] [Desc M_eb64936e_3be1_4db1_b67a_a8085b055a71.BranchCreatedAt, LimitTo 1000]
+        M_6a8b22a8_67e8_4b34_8771_6a894680d3ba.x do
+          M_95e588af_2592_458a_9011_66fbafe39d09.x "Performance" do
+            ul_ $
+              for_ (master <> branches) \(Entity _ branch) ->
+                li_ do
+                  url <- asks (.url)
+                  a_ [href_ $ url $ M_54cc102c_1298_4573_9f71_911200afc710.BranchR branch.branchName] $
+                    toHtml $
+                      branch.branchName
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+      --   M_4f214f41_a0e9_46b2_ba03_70b0a6044c91
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+4f214f41-a0e9-46b2-ba03-70b0a6044c91:
+  name: Yesod.Lucid.Page
+  content_type: haskell-type
+  description: |-
+    Page information that the view renderer typically needs.
+
+    Ported from Yesod.Lucid.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies, TypeSynonymInstances, FlexibleInstances, OverloadedStrings #-}
+      {-# OPTIONS_GHC -fno-warn-orphans #-}
+      import Data.Functor.Identity
+      import           Control.Monad.Reader
+      import           Data.Text (Text)
+      import           Lucid hiding (for_)
+      import           Lucid.Base
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+      import qualified Yesod as Y
+
+      -- | Page information that the view renderer typically needs.
+      data T y = Page
+          { url :: Route y -> Text
+          , route :: Maybe (Route y)
+          , crumbs :: [(Route y, Text)]
+          }
+50c07f6c-743f-4c9c-b8a7-efdca9ec9f43:
+  name: Perf.DB.Materialize.materializeExternalSnapshots
+  content_type: haskell-value
+  description: Ported from Perf.DB.Materialize.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import qualified Data.List as List
+      import Data.List.NonEmpty (NonEmpty)
+      import qualified Data.List.NonEmpty as NonEmpty
+      import Data.Map (Map)
+      import qualified Data.Map as Map
+      import Data.Set (Set)
+      import qualified Data.Set as Set
+      import Data.Text (Text)
+      import Data.Traversable
+      import Database.Esqueleto.Experimental
+      import qualified Database.Persist as Persist
+
+      x ::
+        NonEmpty (Text, [M_92b4a53f_e8da_4481_9afc_2a98d8454d7d.T]) ->
+        M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T Text M_39a9babc_f3b3_4386_904a_28e66b431efa.T
+      x snapshots =
+        List.foldl1' (Map.unionWith (Map.unionWith (Map.unionWith Map.union))) $
+          NonEmpty.toList $
+            fmap materializeSnapshot snapshots
+        where
+          materializeSnapshot :: (Text, [M_92b4a53f_e8da_4481_9afc_2a98d8454d7d.T]) -> M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T Text M_39a9babc_f3b3_4386_904a_28e66b431efa.T
+          materializeSnapshot (label, benchmarks) =
+            Map.fromList $
+              flip map benchmarks \benchmark ->
+                (M_e3ac2839_d53f_48e4_81a3_b30dd8191a15.SubjectName benchmark.subject,
+                  Map.fromList $
+                    flip map benchmark.tests \test ->
+                      let factors =
+                            Set.fromList $
+                              flip map test.factors \factor ->
+                                M_b2651f26_2308_44bf_a4c7_924ed89b3dd5.GeneralFactor factor.factor factor.value
+                          metrics =
+                            Map.fromList $
+                              flip map test.metrics \metric ->
+                                ( M_f5a17b84_f4f3_45b1_abb0_f642e184033e.MetricLabel metric.metric,
+                                  Map.singleton
+                                    label
+                                    M_39a9babc_f3b3_4386_904a_28e66b431efa.DisplayMetric
+                                      { M_39a9babc_f3b3_4386_904a_28e66b431efa.mean = metric.mean,
+                                        M_39a9babc_f3b3_4386_904a_28e66b431efa.stddev = metric.stddev
+                                      }
+                                )
+                       in (factors, metrics))
+
+      -- Needs the instances and record fields of:
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+      --   M_b2651f26_2308_44bf_a4c7_924ed89b3dd5
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_fe559484_ee8d_4cbf_bd92_67b09e0a3640
+      --   M_5f939055_0771_434c_971f_8710417e205c
+      --   M_020d228e_85af_401c_a418_cef639f3a36f
+      --   M_92b4a53f_e8da_4481_9afc_2a98d8454d7d
+      --   M_39a9babc_f3b3_4386_904a_28e66b431efa
+5473b146-00b7-418c-92a3-70eb38a951a9:
+  name: Perf.Web.Plot.seriesKey
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      -- | Identifies one plotted line across the page and the master-series endpoint.
+      x :: M_e3ac2839_d53f_48e4_81a3_b30dd8191a15.T -> M_f5a17b84_f4f3_45b1_abb0_f642e184033e.T -> Set M_b2651f26_2308_44bf_a4c7_924ed89b3dd5.T -> Text
+      x subject metricLabel factors =
+        T.intercalate "\t" [M_5c020b15_fcc8_4e4f_8cbe_f6afcdabf167.x subject, M_ba21eeaf_d8b2_4cab_badd_81b828561862.x metricLabel, M_329a7ebb_c3a7_4f8f_88fb_0c570723fe3a.x factors]
+
+      -- Needs the instances and record fields of:
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+      --   M_b2651f26_2308_44bf_a4c7_924ed89b3dd5
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+54ac7ac5-41f2-4737-a853-a604c015d530:
+  name: Perf.Web.Plot.orderMetrics
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      -- | Metrics whose names start with "time" come first; the rest stay alphabetical.
+      x :: Set M_f5a17b84_f4f3_45b1_abb0_f642e184033e.T -> [M_f5a17b84_f4f3_45b1_abb0_f642e184033e.T]
+      x =
+        sortBy (comparing isNotTime <> comparing M_ba21eeaf_d8b2_4cab_badd_81b828561862.x) . Set.toList
+        where
+          isNotTime label =
+            not $ T.isPrefixOf "time" $ T.toLower $ M_ba21eeaf_d8b2_4cab_badd_81b828561862.x label
+
+      -- Needs the instances and record fields of:
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+54cc102c-1298-4573-9f71-911200afc710:
+  name: Perf.Types.Web.App+
+  content_type: haskell-value
+  description: 'Ported from Perf.Types.Web, Perf.Web.Foundation. Declares: App, resourcesApp,
+    ReceiverR, MasterSeriesR, CompareCommitsR, CommitR, BranchCommitR, BranchR, BranchesR,
+    HomeR, Handler, Widget.'
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, TypeFamilies, QuasiQuotes, TemplateHaskell, NoMonomorphismRestriction #-}
+      {-# OPTIONS_GHC -fno-warn-orphans #-}
+      import Data.Text (Text)
+      import RIO qualified
+      import Data.Coerce
+      import qualified Data.Text as T
+      import Yesod
+
+
+      type Hash = M_7258938c_1df2_44a5_bf02_b72afa59909a.T
+      data App = App {
+        dbLock :: RIO.MVar Text,
+        token :: Text
+        }
+
+      mkYesodData "App" [parseRoutes|
+        / HomeR GET
+        /branches BranchesR GET
+        /branch/#Text BranchR GET
+        /branch/#Text/#Hash BranchCommitR GET
+        /commit/#Hash CommitR GET
+        /compare/#Hash/#Hash CompareCommitsR GET
+        /master-series MasterSeriesR GET
+        /hooks/update ReceiverR POST
+      |]
+
+      instance Yesod App where
+        makeSessionBackend _ = return Nothing
+
+      instance YesodBreadcrumbs App where
+        breadcrumb r =
+          case r of
+            HomeR -> return ("Home",Nothing)
+            BranchesR -> return ("Branches",Just HomeR)
+            BranchR name -> return (name, Just BranchesR)
+            CommitR hash -> return (coerce hash, Just HomeR)
+            CompareCommitsR hash0 hash1 ->
+              let short x = T.take 8 $ coerce x
+              in return ("Compare " <> short hash0 <> " .. " <> short hash1, Just HomeR)
+            BranchCommitR branch commit -> return (coerce commit, Just $ BranchR branch)
+            MasterSeriesR -> return ("Master series", Nothing)
+            ReceiverR -> return ("Webhook Receiver", Nothing)
+
+      -- This cell is its declarations above; x is only here to name it.
+      x :: ()
+      x = ()
+
+      -- Needs the instances and record fields of:
+      --   M_7258938c_1df2_44a5_bf02_b72afa59909a
+56a08460-ce4c-4b85-be1d-42cf6b29c3a4:
+  name: Perf.Web.Routes.postReceiverR
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: M_54cc102c_1298_4573_9f71_911200afc710.Handler ()
+      x = do
+        token <- fmap (.token) getYesod
+        params <- reqGetParams <$> getRequest
+        case List.lookup "token" params of
+          Nothing -> invalidArgs ["No token."]
+          Just given
+            | given == token -> do
+                commit :: M_ca619756_a6c6_4dd7_8266_e343fbde5161.T <- requireCheckJsonBody
+                M_9de82821_0783_40bd_8373_8cdd19455e0c.x $ M_714f626d_59dc_44ce_95d5_55a6077dadce.x commit
+            | otherwise -> permissionDenied "Bad token."
+
+      -- Needs the instances and record fields of:
+      --   M_ca619756_a6c6_4dd7_8266_e343fbde5161
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+5a679178-9d82-4de9-afb4-e4a25cc86c03:
+  name: Perf.Web.Routes.getMasterSeriesR
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      -- | The most recent @?limit=N@ master commits as plot series, for branch pages
+      -- that show more master commits than they were rendered with.
+      x :: M_54cc102c_1298_4573_9f71_911200afc710.Handler Value
+      x = do
+        mlimit <- fmap (>>= (RIO.readMaybe @Int . T.unpack)) $ lookupGetParam "limit"
+        let limit = max 1 $ min M_f4395ea0_9fef_4d26_94c0_879d10fc9858.x $ fromMaybe (M_a8ce63a5_4035_480f_8d06_419e3e19af21.x True) mlimit
+        (commits, benchmarks) <- M_9de82821_0783_40bd_8373_8cdd19455e0c.x do
+          entities <- M_aae68d71_0fcc_4c76_adf0_963842d5c7bb.x "master" limit
+          benchmarks <- maybe (pure Map.empty) M_788f5fb0_42d0_45c3_9e63_44ff4a8258ca.x $ NonEmpty.nonEmpty entities
+          pure (map entityVal entities, benchmarks)
+        pure $ M_99d3415e_fb88_4450_9796_f82f4a73535f.x commits benchmarks
+
+      -- Needs the instances and record fields of:
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+5c020b15-fcc8-4e4f-8cbe-f6afcdabf167:
+  name: Perf.Web.Plot.subjectText
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      x :: M_e3ac2839_d53f_48e4_81a3_b30dd8191a15.T -> Text
+      x (M_e3ac2839_d53f_48e4_81a3_b30dd8191a15.SubjectName t) = t
+
+      -- Needs the instances and record fields of:
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+5f939055-0771-434c-971f-8710417e205c:
+  name: Perf.Types.External.Metric
+  content_type: haskell-type
+  description: |-
+    Represents metrics collected during testing
+
+    Ported from Perf.Types.External.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import GHC.Generics (Generic)
+      import Data.Aeson (FromJSON)
+      import Data.Text (Text)
+
+      -- | Represents metrics collected during testing
+      data T = Metric
+        { -- | Name of the metric (e.g., "time_ms")
+          metric :: Text,
+          -- | Lower bound of the range
+          rangeLower :: Double,
+          -- | Upper bound of the range
+          rangeUpper :: Double,
+          -- | Mean value
+          mean :: Double,
+          -- | Standard deviation
+          stddev :: Double
+        } deriving (Generic, Show, Eq)
+      instance FromJSON T
+689376a5-450e-4031-b865-8b1b44f1e86f:
+  name: Perf.Web.Routes.getCompareCommitsR
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: M_7258938c_1df2_44a5_bf02_b72afa59909a.T -> M_7258938c_1df2_44a5_bf02_b72afa59909a.T -> M_54cc102c_1298_4573_9f71_911200afc710.Handler (Html ())
+      x before after = do
+        mhash0 <- M_9de82821_0783_40bd_8373_8cdd19455e0c.x $ selectFirst [M_eb64936e_3be1_4db1_b67a_a8085b055a71.CommitHash ==. before] []
+        mhash1 <- M_9de82821_0783_40bd_8373_8cdd19455e0c.x $ selectFirst [M_eb64936e_3be1_4db1_b67a_a8085b055a71.CommitHash ==. after] []
+        case (,) <$> mhash0 <*> mhash1 of
+          Nothing -> notFound
+          Just (hash0, hash1) -> do
+            benchmarks <- M_9de82821_0783_40bd_8373_8cdd19455e0c.x $ M_788f5fb0_42d0_45c3_9e63_44ff4a8258ca.x $ hash0 NonEmpty.:| [hash1]
+            M_6a8b22a8_67e8_4b34_8771_6a894680d3ba.x do
+              M_95e588af_2592_458a_9011_66fbafe39d09.x "Compare commits" do
+                div_ do
+                  p_ do
+                    div_ $ M_f7e8a472_ae6a_4146_a556_8dc0695fbdfa.x "grey" "grey: no significant change wrt stddev"
+                    div_ $ M_f7e8a472_ae6a_4146_a556_8dc0695fbdfa.x "red" "red: change exceeding max stddev"
+                    div_ $ M_f7e8a472_ae6a_4146_a556_8dc0695fbdfa.x "purple" "purple: some change, not seemingly significant"
+                M_6ba711c4_9137_4b3d_9eb5_adeb998cbf1c.x M_d7da04b4_8291_4c7f_9955_9d01af465436.x benchmarks
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_7258938c_1df2_44a5_bf02_b72afa59909a
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+      --   M_4f214f41_a0e9_46b2_ba03_70b0a6044c91
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+      --   M_b2651f26_2308_44bf_a4c7_924ed89b3dd5
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+6a8b22a8-67e8-4b34-8771-6a894680d3ba:
+  name: Yesod.Lucid.lucid
+  content_type: haskell-value
+  description: Ported from Yesod.Lucid.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies, TypeSynonymInstances, FlexibleInstances, OverloadedStrings #-}
+      {-# OPTIONS_GHC -fno-warn-orphans #-}
+      import Data.Functor.Identity
+      import           Control.Monad.Reader
+      import           Data.Text (Text)
+      import           Lucid hiding (for_)
+      import           Lucid.Base
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+      import qualified Yesod as Y
+
+      -- | Output some lucid, passes a URL renderer to the continuation.
+      x :: (Y.YesodBreadcrumbs y,
+       Show (Route y),
+       Eq (Route y)) =>
+       HtmlT (Reader (M_4f214f41_a0e9_46b2_ba03_70b0a6044c91.T y)) () -> Y.HandlerFor y (Html ())
+      x m = do
+          render <- Y.getUrlRender
+          mroute <- Y.getCurrentRoute
+          (title, breadcrumbs) <- Y.breadcrumbs
+          let env = M_4f214f41_a0e9_46b2_ba03_70b0a6044c91.Page
+               render
+               mroute
+               (breadcrumbs ++
+                [ (route, title)
+                | Just route <- [mroute] ])
+          return
+            $ hoistHtmlT (Identity . flip runReader env)
+            $ m
+
+      -- Needs the instances and record fields of:
+      --   M_4f214f41_a0e9_46b2_ba03_70b0a6044c91
+6ba711c4-9137-4b3d-9eb5-adeb998cbf1c:
+  name: Perf.Web.Routes.generateTable
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x ::
+        (metric -> Html ()) ->
+        ( Map
+            M_e3ac2839_d53f_48e4_81a3_b30dd8191a15.T
+            ( Map
+                (Set M_b2651f26_2308_44bf_a4c7_924ed89b3dd5.T)
+                ( Map
+                    M_f5a17b84_f4f3_45b1_abb0_f642e184033e.T
+                    metric
+                )
+            )
+        ) ->
+        HtmlT (Reader (M_4f214f41_a0e9_46b2_ba03_70b0a6044c91.T M_54cc102c_1298_4573_9f71_911200afc710.App)) ()
+      x generateMetric benchmarks =
+        div_ do
+          forM_ (Map.toList benchmarks) $ \(subject, tests) -> do
+            h3_ $ toHtml subject
+            div_ [style_ "overflow-x: scroll;"] do
+              table_ [class_ "metrics"] do
+                thead_ do
+                  tr_ do
+                    th_ "Factor"
+                    let headings =
+                          List.nubOrd
+                            $ List.concatMap
+                              (\(_factors, metrics) -> Map.keys metrics)
+                            $ Map.toList tests
+                    for_ headings $ \factor ->
+                      th_ $ toHtml factor
+                tbody_ do
+                  forM_ (Map.toList tests) $ \(factors, metrics) -> do
+                    tr_ do
+                      td_ [style_ "vertical-align: top;"] do
+                        forM_ factors $ \factor -> do
+                          let factorName = factor.name
+                          let factorValue = factor.value
+                          div_ $ toHtml $ T.concat [T.strip factorName, "=", T.strip factorValue]
+                      forM_ metrics $ generalizeHtmlT . generateMetric
+
+      -- Needs the instances and record fields of:
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+      --   M_4f214f41_a0e9_46b2_ba03_70b0a6044c91
+      --   M_b2651f26_2308_44bf_a4c7_924ed89b3dd5
+6c2b2d03-8a71-42fe-bfd8-b905250493d3:
+  name: Perf.Web.Dispatch.instances:8
+  content_type: haskell-value
+  description: Ported from Perf.Web.Dispatch. Instances only.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies, TemplateHaskell, NoMonomorphismRestriction, PatternSynonyms #-}
+      {-# OPTIONS_GHC -fno-warn-orphans #-}
+      import Yesod
+
+
+      type App = M_54cc102c_1298_4573_9f71_911200afc710.App
+      pattern BranchCommitR a0 a1 = M_54cc102c_1298_4573_9f71_911200afc710.BranchCommitR a0 a1
+      pattern BranchR a0 = M_54cc102c_1298_4573_9f71_911200afc710.BranchR a0
+      pattern BranchesR = M_54cc102c_1298_4573_9f71_911200afc710.BranchesR
+      pattern CommitR a0 = M_54cc102c_1298_4573_9f71_911200afc710.CommitR a0
+      pattern CompareCommitsR a0 a1 = M_54cc102c_1298_4573_9f71_911200afc710.CompareCommitsR a0 a1
+      type Handler = M_54cc102c_1298_4573_9f71_911200afc710.Handler
+      type Hash = M_7258938c_1df2_44a5_bf02_b72afa59909a.T
+      pattern HomeR = M_54cc102c_1298_4573_9f71_911200afc710.HomeR
+      pattern MasterSeriesR = M_54cc102c_1298_4573_9f71_911200afc710.MasterSeriesR
+      pattern ReceiverR = M_54cc102c_1298_4573_9f71_911200afc710.ReceiverR
+      getBranchCommitR = M_b7b3f871_a732_48c1_a2c2_ff8f91f425de.x
+      getBranchR = M_297803af_b08b_4fee_84c8_0b2d480192c1.x
+      getBranchesR = M_4e1f803b_d6ac_4e97_9e08_88bf1246dce5.x
+      getCommitR = M_09487e21_a3af_4214_980d_bc9e06691672.x
+      getCompareCommitsR = M_689376a5_450e_4031_b865_8b1b44f1e86f.x
+      getHomeR = M_f4ed9b9d_e94f_461d_890b_45862da90dd9.x
+      getMasterSeriesR = M_5a679178_9d82_4de9_afb4_e4a25cc86c03.x
+      postReceiverR = M_56a08460_ce4c_4b85_be1d_42cf6b29c3a4.x
+      mkYesodDispatch "App" M_54cc102c_1298_4573_9f71_911200afc710.resourcesApp
+
+      -- This cell is its declarations above; x is only here to name it.
+      x :: ()
+      x = ()
+
+      -- Needs the instances and record fields of:
+      --   M_fe9213c2_3f9b_451d_a075_bb0964602d5f
+      --   M_7258938c_1df2_44a5_bf02_b72afa59909a
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+714f626d-59dc-44ce-95d5-55a6077dadce:
+  name: Perf.DB.Import.importCommit
+  content_type: haskell-value
+  description: Ported from Perf.DB.Import.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Control.Monad
+      import Data.Maybe
+      import Data.Foldable
+      import Database.Persist
+      import Data.Time
+      import Control.Monad.IO.Class
+
+      -- Import from an external commit into the database.
+      x :: M_ca619756_a6c6_4dd7_8266_e343fbde5161.T -> M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331.T ()
+      x commit = do
+        now <- liftIO getCurrentTime
+        -- Ensure that the branch exists
+        Entity branchId _ <- upsert M_eb64936e_3be1_4db1_b67a_a8085b055a71.Branch {
+           M_eb64936e_3be1_4db1_b67a_a8085b055a71.branchName = commit.branch,
+           M_eb64936e_3be1_4db1_b67a_a8085b055a71.branchCreatedAt = now
+         } []
+        -- Check whether the commit already exists.
+        mcommit <- fmap listToMaybe $ selectList [M_eb64936e_3be1_4db1_b67a_a8085b055a71.CommitHash ==. M_7258938c_1df2_44a5_bf02_b72afa59909a.Hash commit.commit] []
+        -- Ensure it does exist.
+        commitId <- case mcommit of
+          Just commit' -> pure commit'.entityKey
+          Nothing -> insert M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit {
+              M_eb64936e_3be1_4db1_b67a_a8085b055a71.commitHash = M_7258938c_1df2_44a5_bf02_b72afa59909a.Hash commit.commit,
+              M_eb64936e_3be1_4db1_b67a_a8085b055a71.commitCreatedAt = now
+            }
+        -- Add the commit to the branch if needed.
+        void $ insertUnique M_eb64936e_3be1_4db1_b67a_a8085b055a71.MapBranchCommit {
+            mapBranchCommitBranchId = branchId,
+            mapBranchCommitCommitId = commitId
+            }
+        -- If we're dealing with a new commit, populate the
+        -- benchmarks. Otherwise, do nothing.
+        when (isNothing mcommit) do
+          -- Import the benchmarks into the commit
+          for_ commit.result.benchmarks \benchmark -> do
+            benchmarkId <- insert M_eb64936e_3be1_4db1_b67a_a8085b055a71.Benchmark {
+                M_eb64936e_3be1_4db1_b67a_a8085b055a71.benchmarkCommitId = commitId,
+                M_eb64936e_3be1_4db1_b67a_a8085b055a71.benchmarkSubject = M_e3ac2839_d53f_48e4_81a3_b30dd8191a15.SubjectName benchmark.subject
+              }
+            for_ benchmark.tests \test -> do
+              testId <- insert M_eb64936e_3be1_4db1_b67a_a8085b055a71.Test {
+                 M_eb64936e_3be1_4db1_b67a_a8085b055a71.testBenchmarkId = benchmarkId
+               }
+              for_ test.factors \factor ->
+                insert_ M_eb64936e_3be1_4db1_b67a_a8085b055a71.Factor {
+                  M_eb64936e_3be1_4db1_b67a_a8085b055a71.factorTestId = testId,
+                  M_eb64936e_3be1_4db1_b67a_a8085b055a71.factorName = factor.factor,
+                  M_eb64936e_3be1_4db1_b67a_a8085b055a71.factorValue = factor.value
+                }
+              for_ test.metrics \metric ->
+                insert_ M_eb64936e_3be1_4db1_b67a_a8085b055a71.Metric { M_eb64936e_3be1_4db1_b67a_a8085b055a71.metricTestId = testId,
+                  M_eb64936e_3be1_4db1_b67a_a8085b055a71.metricName = M_f5a17b84_f4f3_45b1_abb0_f642e184033e.MetricLabel metric.metric,
+                     M_eb64936e_3be1_4db1_b67a_a8085b055a71.metricRangeLower = metric.rangeLower,
+                     M_eb64936e_3be1_4db1_b67a_a8085b055a71.metricRangeUpper = metric.rangeUpper,
+                     M_eb64936e_3be1_4db1_b67a_a8085b055a71.metricMean = metric.mean,
+                     M_eb64936e_3be1_4db1_b67a_a8085b055a71.metricStddev = metric.stddev
+                   }
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_7258938c_1df2_44a5_bf02_b72afa59909a
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+      --   M_fe559484_ee8d_4cbf_bd92_67b09e0a3640
+      --   M_5f939055_0771_434c_971f_8710417e205c
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+      --   M_020d228e_85af_401c_a418_cef639f3a36f
+      --   M_92b4a53f_e8da_4481_9afc_2a98d8454d7d
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+      --   M_c3402951_293d_434f_bf1c_9c3e4b2b9c00
+      --   M_ca619756_a6c6_4dd7_8266_e343fbde5161
+7258938c-1df2-44a5-bf02-b72afa59909a:
+  name: Perf.Types.Prim.Hash
+  content_type: haskell-type
+  description: Ported from Perf.Types.Prim.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Database.Persist.Sqlite
+      import Data.Text (Text)
+      import Lucid.Base (ToHtml)
+      import Data.String
+      import Yesod (PathPiece)
+
+      newtype T = Hash Text
+        deriving newtype (Show, Eq, Ord, PersistField, PersistFieldSql, IsString, Read, ToHtml, PathPiece)
+788a20af-5a1c-41d0-bf42-2fc2d46c8177:
+  name: Perf.Web.Routes.MetricStyle
+  content_type: haskell-type
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      data T = Bold | Small
+788f5fb0-42d0-45c3-9e63-44ff4a8258ca:
+  name: Perf.DB.Materialize.materializeCommits
+  content_type: haskell-value
+  description: Ported from Perf.DB.Materialize.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import qualified Data.List as List
+      import Data.List.NonEmpty (NonEmpty)
+      import qualified Data.List.NonEmpty as NonEmpty
+      import Data.Map (Map)
+      import qualified Data.Map as Map
+      import Data.Set (Set)
+      import qualified Data.Set as Set
+      import Data.Text (Text)
+      import Data.Traversable
+      import Database.Esqueleto.Experimental
+      import qualified Database.Persist as Persist
+
+      -- Materialize a set of commits into a data set we can work with.
+      x ::
+        NonEmpty (Entity M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit) ->
+        M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331.T
+          (M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit M_eb64936e_3be1_4db1_b67a_a8085b055a71.Metric)
+      x commits = do
+        let commitsById = Map.fromList [(entityKey commit, entityVal commit) | commit <- NonEmpty.toList commits]
+            commitIds = Map.keys commitsById
+        factorRows <- select $ do
+          (factor :& _test :& benchmark) <-
+            from $
+              table @M_eb64936e_3be1_4db1_b67a_a8085b055a71.Factor
+                `innerJoin` table @M_eb64936e_3be1_4db1_b67a_a8085b055a71.Test
+                  `on` ( \(factor :& test) ->
+                           factor ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.FactorTestId ==. test ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.TestId
+                       )
+                `innerJoin` table @M_eb64936e_3be1_4db1_b67a_a8085b055a71.Benchmark
+                  `on` ( \(_factor :& test :& benchmark) ->
+                           test ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.TestBenchmarkId ==. benchmark ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.BenchmarkId
+                       )
+          where_ $ benchmark ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.BenchmarkCommitId `in_` valList commitIds
+          pure (factor ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.FactorTestId, factor ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.FactorName, factor ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.FactorValue)
+        metricRows <- select $ do
+          (metric :& _test :& benchmark) <-
+            from $
+              table @M_eb64936e_3be1_4db1_b67a_a8085b055a71.Metric
+                `innerJoin` table @M_eb64936e_3be1_4db1_b67a_a8085b055a71.Test
+                  `on` ( \(metric :& test) ->
+                           metric ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.MetricTestId ==. test ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.TestId
+                       )
+                `innerJoin` table @M_eb64936e_3be1_4db1_b67a_a8085b055a71.Benchmark
+                  `on` ( \(_metric :& test :& benchmark) ->
+                           test ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.TestBenchmarkId ==. benchmark ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.BenchmarkId
+                       )
+          where_ $ benchmark ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.BenchmarkCommitId `in_` valList commitIds
+          pure (metric, benchmark ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.BenchmarkCommitId, benchmark ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.BenchmarkSubject)
+        let factorsByTest =
+              Map.fromListWith
+                Set.union
+                [ (testId, Set.singleton (M_b2651f26_2308_44bf_a4c7_924ed89b3dd5.GeneralFactor name value))
+                | (Value testId, Value name, Value value) <- factorRows
+                ]
+        pure $
+          Map.fromListWith (Map.unionWith (Map.unionWith Map.union))
+            [ ( subject,
+                Map.singleton
+                  (Map.findWithDefault Set.empty metric.metricTestId factorsByTest)
+                  (Map.singleton metric.metricName (Map.singleton commit metric))
+              )
+            | (Entity _ metric, Value commitId, Value subject) <- metricRows,
+              Just commit <- [Map.lookup commitId commitsById]
+            ]
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+      --   M_b2651f26_2308_44bf_a4c7_924ed89b3dd5
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+7b4b18b3-1c98-4126-ade5-01ca492b1ef9:
+  name: Perf.Web.Plot.plotLayout
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      -- | The script fills in @xaxis.categoryarray@ and @yaxis.rangemode@ from the
+      -- controls.
+      x :: M_f5a17b84_f4f3_45b1_abb0_f642e184033e.T -> Value
+      x metricName =
+        object
+          [ "title"
+              .= object
+                [ "text" .= M_ba21eeaf_d8b2_4cab_badd_81b828561862.x metricName,
+                  "font" .= object ["family" .= ("monospace" :: Text), "size" .= (16 :: Int)]
+                ],
+            "xaxis"
+              .= object
+                [ "title" .= ("" :: Text),
+                  "type" .= ("category" :: Text),
+                  "categoryorder" .= ("array" :: Text),
+                  "tickangle" .= (-30 :: Int),
+                  "automargin" .= True,
+                  "tickfont" .= object ["family" .= ("monospace" :: Text), "color" .= ("#111111" :: Text)]
+                ],
+            "yaxis"
+              .= object
+                [ "title" .= M_ba21eeaf_d8b2_4cab_badd_81b828561862.x metricName,
+                  "automargin" .= True,
+                  "tickfont" .= object ["family" .= ("monospace" :: Text)]
+                ],
+            "font" .= object ["family" .= ("monospace" :: Text)],
+            "hovermode" .= ("x unified" :: Text),
+            "showlegend" .= False,
+            "margin" .= object ["t" .= (40 :: Int), "b" .= (56 :: Int), "l" .= (64 :: Int), "r" .= (40 :: Int)]
+          ]
+
+      -- Needs the instances and record fields of:
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+81b3ba83-e651-4ec9-8e98-2108a0d1aedb:
+  name: Perf.Web.Plot.maxMasterCommitsOnBranch
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      -- | How many master commits to load when viewing a non-master branch.
+      x :: Int
+      x = maximum (M_0b071872_5eee_4a8c_a13f_52bdaae32909.x False)
+84cb23c4-9641-4bd7-b396-3de52e7e1ff9:
+  name: Perf.DB.Materialize.mergeMasterIntoBranch
+  content_type: haskell-value
+  description: Ported from Perf.DB.Materialize.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import qualified Data.List as List
+      import Data.List.NonEmpty (NonEmpty)
+      import qualified Data.List.NonEmpty as NonEmpty
+      import Data.Map (Map)
+      import qualified Data.Map as Map
+      import Data.Set (Set)
+      import qualified Data.Set as Set
+      import Data.Text (Text)
+      import Data.Traversable
+      import Database.Esqueleto.Experimental
+      import qualified Database.Persist as Persist
+
+      -- | Merge master metrics into branch subjects only (drop master-only subjects).
+      x ::
+        Ord key =>
+        M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T key metric ->
+        M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T key metric ->
+        M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T key metric
+      x masterBenchmarks branchBenchmarks =
+        Map.mapWithKey
+          ( \subject branchTests ->
+              case Map.lookup subject masterBenchmarks of
+                Nothing -> branchTests
+                Just masterTests ->
+                  Map.unionWith (Map.unionWith Map.union) masterTests branchTests
+          )
+          branchBenchmarks
+
+      -- Needs the instances and record fields of:
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+      --   M_b2651f26_2308_44bf_a4c7_924ed89b3dd5
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+86c1dc4d-0e57-41a9-a5b8-7720da58fa79:
+  name: Perf.Web.Layout.commonStyles
+  content_type: haskell-value
+  description: Ported from Perf.Web.Layout.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.List qualified as List
+      import Data.Text (Text)
+      import Lucid.Base
+      import NeatInterpolation (trimming)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: Text
+      x =
+        [trimming|
+          body {font-family: monospace; margin: 24px; max-width: none; background: #f6f7f9; color: #111827;}
+          table.metrics td, table.metrics th {border: 1px solid black; padding: 2px;}
+          .benchmark-subject {background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 14px 18px 14px; margin-bottom: 1.25rem;}
+          .benchmark-subject > h2 {margin: 0 0 8px 0;}
+          .chart-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.75rem 12px; align-items: start;}
+          .chart-cell {min-width: 0; margin-bottom: 0.5rem;}
+          .benchmark-plot {width: 100%; min-height: 340px;}
+          .factor-lines {margin-top: 2px; margin-bottom: 0.75rem; color: #6b7280; font-size: 0.92rem; line-height: 1.35;}
+          .factor-line {margin-top: 4px;}
+          .factor-toggle {border: none; background: transparent; color: #4b5563; cursor: pointer; font: inherit; display: inline-flex; align-items: center; gap: 8px; padding: 0; text-align: left;}
+          .factor-toggle.off {opacity: 0.5; text-decoration: line-through;}
+          .factor-swatch {width: 14px; height: 2px; border-radius: 2px; flex: 0 0 auto;}
+        |]
+8f2629ab-c54c-4bee-ae4c-eda3ebe53331:
+  name: Perf.Types.DB.DB
+  content_type: haskell-type
+  description: |-
+    I consider this a bit of an anti-pattern, but I don't care enough to use something like persistent-sql-lifted. It's fine.
+
+    Ported from Perf.Types.DB.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TemplateHaskell, TypeFamilies, UndecidableInstances, DataKinds #-}
+      import Database.Persist.TH
+      import Database.Persist.Sqlite
+      import Data.Time (UTCTime)
+      import Data.Text (Text)
+      import Control.Monad.Trans.Resource
+      import Control.Monad.Trans.Reader
+      import Control.Monad.Logger
+
+      -- I consider this a bit of an anti-pattern, but I don't care enough
+      -- to use something like persistent-sql-lifted. It's fine.
+      type T = ReaderT SqlBackend (NoLoggingT (ResourceT IO))
+92b4a53f-e8da-4481-9afc-2a98d8454d7d:
+  name: Perf.Types.External.Benchmark
+  content_type: haskell-type
+  description: |-
+    Represents a complete test configuration and its results
+
+    Ported from Perf.Types.External.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import GHC.Generics (Generic)
+      import Data.Aeson (FromJSON)
+      import Data.Text (Text)
+
+      -- | Represents a complete test configuration and its results
+      data T = Benchmark
+        { -- | What is being tested
+          subject :: Text,
+          -- | List of tests
+          tests :: [M_020d228e_85af_401c_a418_cef639f3a36f.T]
+        } deriving (Generic, Show, Eq)
+      instance FromJSON T
+
+      -- Needs the instances and record fields of:
+      --   M_020d228e_85af_401c_a418_cef639f3a36f
+94c3777d-cdda-4ca2-a4ad-802813e71ab4:
+  name: Perf.Web.Plot.plotControls_
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      x :: Bool -> Int -> [Int] -> Html ()
+      x masterEnabled defaultMasterShow options = do
+        div_
+          [ class_ "plot-controls",
+            style_ "display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 1rem 0;"
+          ]
+          do
+            input_
+              [ type_ "search",
+                id_ "plot-search",
+                placeholder_ "Search in plot title",
+                style_ "flex: 1 1 30%; min-width: 200px; max-width: 30%; padding: 0.35rem 0.5rem; font-family: monospace;"
+              ]
+            label_
+              [ for_ "master-commits",
+                style_ "display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; color: #15803d;"
+              ]
+              do
+                "Show master branch commits:"
+                select_
+                  ( [ id_ "master-commits",
+                      style_ "font-family: monospace; padding: 0.25rem; color: #111111;"
+                    ]
+                      <> [makeAttributes "disabled" "disabled" | not masterEnabled]
+                  )
+                  do
+                    forM_ options \n ->
+                      option_
+                        ( [value_ (T.pack (show n))]
+                            <> [makeAttributes "selected" "selected" | n == defaultMasterShow]
+                        )
+                        (toHtml (show n))
+            label_
+              [ for_ "start-y-at-zero",
+                style_ "display: flex; align-items: center; gap: 0.4rem; white-space: nowrap;"
+              ]
+              do
+                input_
+                  [ type_ "checkbox",
+                    id_ "start-y-at-zero",
+                    makeAttributes "checked" "checked"
+                  ]
+                "Start Y axis at zero"
+            span_ [id_ "plot-status", style_ "color: #6b7280;"] (pure ())
+95e588af-2592-458a-9011-66fbafe39d09:
+  name: Perf.Web.Layout.defaultLayout_
+  content_type: haskell-value
+  description: Ported from Perf.Web.Layout.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.List qualified as List
+      import Data.Text (Text)
+      import Lucid.Base
+      import NeatInterpolation (trimming)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: Text -> HtmlT (Reader (M_4f214f41_a0e9_46b2_ba03_70b0a6044c91.T M_54cc102c_1298_4573_9f71_911200afc710.App)) a -> HtmlT (Reader (M_4f214f41_a0e9_46b2_ba03_70b0a6044c91.T M_54cc102c_1298_4573_9f71_911200afc710.App)) a
+      x title body = do
+        doctypehtml_ do
+          M_0e21c7c5_6a64_4ba4_b64d_7d3ccd9b7d81.x title
+          body_ do
+            h1_ $ toHtml title
+            crumbs <- asks (.crumbs)
+            unless (null crumbs) $
+              p_ do
+                url <- asks (.url)
+                let loaf = flip map crumbs \(route, display) ->
+                      a_ [href_ (url route)] $ toHtml display
+                sequence_ $ List.intersperse (em_ " / ") loaf
+            body
+
+      -- Needs the instances and record fields of:
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+      --   M_4f214f41_a0e9_46b2_ba03_70b0a6044c91
+99d3415e-fb88-4450-9796-f82f4a73535f:
+  name: Perf.Web.Plot.masterSeriesJson
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      -- | Master commits for the master-series endpoint, in the same shape as the
+      -- master half of the page's plot data.
+      x :: [M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit] -> M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit M_eb64936e_3be1_4db1_b67a_a8085b055a71.Metric -> Value
+      x commits benchmarks =
+        object
+          [ "masterLabels" .= map M_c472f0a4_08fe_475b_b5a1_f47b40c55864.x commits,
+            "master" .= M_482e72cb_318b_4a4a_83f0_cc84071681ca.x (.metricMean) (.metricStddev) commits benchmarks
+          ]
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+9b719739-56ee-42c2-800a-15a2b0b900ed:
+  name: Perf.Web.Plot.plotControlsScript
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies, NoMonomorphismRestriction #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+
+      plotlyConfigJson = M_4b32f70e_57e1_456d_a149_e1a8ada4b427.x
+      x :: Text
+      x =
+        [trimming|
+          (function () {
+            const search = document.getElementById('plot-search');
+            const masterSelect = document.getElementById('master-commits');
+            const startYAtZero = document.getElementById('start-y-at-zero');
+            const statusEl = document.getElementById('plot-status');
+            const config = ${plotlyConfigJson};
+            const dataEl = document.getElementById('perf-plot-data');
+            const model = JSON.parse((dataEl && dataEl.textContent) || '{}');
+            const branchLabels = model.branchLabels || [];
+            const branchSeries = new Map(model.branch || []);
+            const fetchUrl = model.fetchUrl || null;
+            let masterLabels = model.masterLabels || [];
+            let masterSeries = new Map(model.master || []);
+            // Fewer master commits than requested means there are no more to fetch.
+            let masterExhausted = masterLabels.length < masterShow();
+            // Bumped whenever the plotted points change; a chart drawn at an older
+            // version is redrawn when it is next visible.
+            let dataVersion = 0;
+            let fetchToken = 0;
+            const charts = new Map();
+            const drawQueue = [];
+            let drawScheduled = false;
+            const traceVisibility = new Map();
+            const singleClickTimers = new Map();
+            document.querySelectorAll('.benchmark-plot').forEach((el) => {
+              charts.set(el.id, {
+                el: el,
+                traces: JSON.parse(el.getAttribute('data-traces') || '[]'),
+                layout: JSON.parse(el.getAttribute('data-layout') || '{}'),
+                visible: false,
+                queued: false,
+                plotted: false,
+                drawnVersion: -1,
+                drawnYMode: null
+              });
+            });
+            function setStatus(text) {
+              if (statusEl) statusEl.textContent = text;
+            }
+            function applySearch() {
+              if (!search) return;
+              const q = (search.value || '').trim().toLowerCase();
+              document.querySelectorAll('.benchmark-subject').forEach((el) => {
+                const hay = el.getAttribute('data-search-text') || '';
+                el.style.display = (!q || hay.includes(q)) ? '' : 'none';
+              });
+            }
+            function masterShow() {
+              if (!masterSelect || masterSelect.disabled) return 0;
+              const n = parseInt(masterSelect.value, 10);
+              return Number.isFinite(n) ? n : 0;
+            }
+            function yMode() {
+              return (!startYAtZero || startYAtZero.checked) ? 'tozero' : 'normal';
+            }
+            function ensureVisibility(chartId, traceCount) {
+              let vis = traceVisibility.get(chartId);
+              if (!vis || vis.length !== traceCount) {
+                vis = Array.from({length: traceCount}, () => true);
+                traceVisibility.set(chartId, vis);
+              }
+              return vis;
+            }
+            function syncLegendUI(chartEl) {
+              const vis = traceVisibility.get(chartEl.id) || [];
+              const root = chartEl.parentElement;
+              if (!root) return;
+              root.querySelectorAll('.factor-toggle').forEach((btn, i) => {
+                btn.classList.toggle('off', !vis[i]);
+              });
+            }
+            function applyVisibility(chartEl) {
+              const state = charts.get(chartEl.id);
+              if (!state) return;
+              const vis = ensureVisibility(chartEl.id, state.traces.length);
+              syncLegendUI(chartEl);
+              if (state.plotted) Plotly.restyle(chartEl, {visible: vis.slice()});
+            }
+            function pointsFor(series, key, start, count) {
+              const pts = series.get(key) || [];
+              const out = [];
+              for (let i = start; i < start + count; i++) out.push(pts[i] || null);
+              return out;
+            }
+            function buildPlot(state) {
+              const shown = Math.min(masterShow(), masterLabels.length);
+              const start = masterLabels.length - shown;
+              const labels = masterLabels.slice(start).concat(branchLabels);
+              const vis = ensureVisibility(state.el.id, state.traces.length);
+              const data = state.traces.map((trace, i) => {
+                const pts = pointsFor(masterSeries, trace.key, start, shown)
+                  .concat(pointsFor(branchSeries, trace.key, 0, branchLabels.length));
+                return {
+                  x: labels,
+                  y: pts.map((p) => p ? p[0] : null),
+                  type: 'scatter',
+                  mode: 'lines+markers',
+                  name: trace.name,
+                  visible: vis[i],
+                  line: {color: trace.color, width: 2},
+                  marker: {size: 7, color: trace.color},
+                  error_y: {type: 'data', array: pts.map((p) => p ? 2 * p[1] : null), visible: true}
+                };
+              });
+              const layout = Object.assign({}, state.layout, {
+                xaxis: Object.assign({}, state.layout.xaxis, {categoryarray: labels}),
+                yaxis: Object.assign({}, state.layout.yaxis, {rangemode: yMode()})
+              });
+              return {data: data, layout: layout, shown: shown};
+            }
+            function draw(state) {
+              state.queued = false;
+              if (!state.visible) return;
+              const mode = yMode();
+              if (state.plotted && state.drawnVersion === dataVersion) {
+                if (state.drawnYMode !== mode) {
+                  state.drawnYMode = mode;
+                  Plotly.relayout(state.el, {'yaxis.rangemode': mode, 'yaxis.autorange': true});
+                }
+                return;
+              }
+              const plot = buildPlot(state);
+              state.el.setAttribute('data-shown-master', String(plot.shown));
+              if (state.plotted) {
+                Plotly.react(state.el, plot.data, plot.layout, config);
+              } else {
+                Plotly.newPlot(state.el, plot.data, plot.layout, config);
+              }
+              state.plotted = true;
+              state.drawnVersion = dataVersion;
+              state.drawnYMode = mode;
+              syncLegendUI(state.el);
+            }
+            // Draw queued charts in animation frames with a time budget, so the page
+            // stays responsive while several charts come into view at once.
+            function scheduleDraw(state) {
+              if (state.queued) return;
+              state.queued = true;
+              drawQueue.push(state);
+              if (!drawScheduled) {
+                drawScheduled = true;
+                requestAnimationFrame(drainDrawQueue);
+              }
+            }
+            function drainDrawQueue() {
+              drawScheduled = false;
+              const deadline = performance.now() + 30;
+              while (drawQueue.length && performance.now() < deadline) draw(drawQueue.shift());
+              if (drawQueue.length) {
+                drawScheduled = true;
+                requestAnimationFrame(drainDrawQueue);
+              }
+            }
+            function refreshVisiblePlots() {
+              charts.forEach((state) => {
+                if (state.visible) scheduleDraw(state);
+              });
+            }
+            function loadMaster(count) {
+              const token = ++fetchToken;
+              setStatus('Loading ' + count + ' master commits...');
+              fetch(fetchUrl + '?limit=' + count, {headers: {Accept: 'application/json'}})
+                .then((response) => {
+                  if (!response.ok) throw new Error('HTTP ' + response.status);
+                  return response.json();
+                })
+                .then((result) => {
+                  if (token !== fetchToken) return;
+                  masterLabels = result.masterLabels || [];
+                  masterSeries = new Map(result.master || []);
+                  masterExhausted = masterLabels.length < count;
+                  setStatus('');
+                  dataVersion++;
+                  refreshVisiblePlots();
+                })
+                .catch((err) => {
+                  if (token === fetchToken) setStatus('Could not load master commits: ' + err.message);
+                });
+            }
+            function onMasterChange() {
+              const count = masterShow();
+              if (fetchUrl && !masterExhausted && count > masterLabels.length) {
+                loadMaster(count);
+                return;
+              }
+              dataVersion++;
+              refreshVisiblePlots();
+            }
+            function isolateTrace(chartEl, onlyIdx) {
+              const state = charts.get(chartEl.id);
+              if (!state) return;
+              const vis = ensureVisibility(chartEl.id, state.traces.length);
+              for (let i = 0; i < vis.length; i++) vis[i] = i === onlyIdx;
+              applyVisibility(chartEl);
+            }
+            document.addEventListener('click', (e) => {
+              const btn = e.target.closest('.factor-toggle');
+              if (!btn) return;
+              const chartId = btn.getAttribute('data-chart-id');
+              const traceIdx = parseInt(btn.getAttribute('data-trace-idx'), 10);
+              const chartEl = chartId ? document.getElementById(chartId) : null;
+              if (!chartEl || !Number.isFinite(traceIdx)) return;
+              if (e.detail === 2) {
+                const prev = singleClickTimers.get(btn);
+                if (prev) clearTimeout(prev);
+                singleClickTimers.delete(btn);
+                isolateTrace(chartEl, traceIdx);
+                return;
+              }
+              if (e.detail === 1) {
+                const prev = singleClickTimers.get(btn);
+                if (prev) clearTimeout(prev);
+                singleClickTimers.set(btn, setTimeout(() => {
+                  singleClickTimers.delete(btn);
+                  const state = charts.get(chartEl.id);
+                  if (!state) return;
+                  const vis = ensureVisibility(chartEl.id, state.traces.length);
+                  vis[traceIdx] = !vis[traceIdx];
+                  applyVisibility(chartEl);
+                }, 280));
+              }
+            });
+            // Charts hidden by the search box never intersect, so they are not drawn.
+            const observer = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                const state = charts.get(entry.target.id);
+                if (!state) return;
+                state.visible = entry.isIntersecting;
+                if (state.visible) scheduleDraw(state);
+              });
+            }, {rootMargin: '400px 0px'});
+            charts.forEach((state) => observer.observe(state.el));
+            if (search) search.addEventListener('input', applySearch);
+            if (masterSelect) masterSelect.addEventListener('change', onMasterChange);
+            if (startYAtZero) startYAtZero.addEventListener('change', refreshVisiblePlots);
+            applySearch();
+          })();
+        |]
+9c5c9294-2a39-41ad-8feb-a977f4941680:
+  name: Perf.Web.Chart.ChartOptions
+  content_type: haskell-type
+  description: Ported from Perf.Web.Chart.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.ByteString.Lazy as L
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Data.Text.Encoding qualified as T
+      import Lucid
+      import Lucid.Base (makeAttributes)
+
+      data T = ChartOptions
+        { chartId :: Text,
+          -- | One entry per line: its series key, legend name and colour.
+          traces :: Value,
+          -- | Plotly layout without the x-axis categories, which depend on how many
+          -- master commits are shown.
+          layout :: Value,
+          heightPx :: Int
+        }
+9de82821-0783-40bd-8373-8cdd19455e0c:
+  name: Perf.Web.Db.db
+  content_type: haskell-value
+  description: Ported from Perf.Web.Db.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import qualified UnliftIO
+      import Database.Persist.Sqlite
+      import Yesod
+
+      x :: M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331.T a -> M_54cc102c_1298_4573_9f71_911200afc710.Handler a
+      x m = do
+        app <- getYesod
+        liftIO $
+          UnliftIO.withMVar app.dbLock
+            \fp -> runSqlite fp m
+
+      -- Needs the instances and record fields of:
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+9ec7edaa-3655-4b6d-a4be-e7c3c7de98a1:
+  name: Perf.Web.Plot.generateCommitPlotsWith
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      -- | The optional URL serves more master commits on demand (see
+      -- 'masterSeriesJson'). Without it, the page can only show the master commits
+      -- it was rendered with.
+      x ::
+        M_c39ff7df_50a7_41a2_90c6_2092c6a07931.T M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit ->
+        Maybe Text ->
+        [M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit] ->
+        M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit M_eb64936e_3be1_4db1_b67a_a8085b055a71.Metric ->
+        Html ()
+      x masterCtx masterSeriesUrl branchCommits =
+        M_d1bc39bf_2d68_4d43_97bb_42b1f2e00cea.x
+          masterCtx
+          masterSeriesUrl
+          branchCommits
+          M_c472f0a4_08fe_475b_b5a1_f47b40c55864.x
+          (.metricMean)
+          (.metricStddev)
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_c39ff7df_50a7_41a2_90c6_2092c6a07931
+a339cf87-4a66-42d5-83aa-e82c4fbaa73d:
+  name: Perf.Web.server
+  content_type: haskell-value
+  description: Ported from Perf.Web.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, TypeFamilies, QuasiQuotes, MultiParamTypeClasses, TemplateHaskell, OverloadedStrings #-}
+      import System.Environment
+      import qualified Data.Text as T
+      import Database.Persist.Sqlite
+      import RIO qualified
+      import Yesod (warpEnv)
+
+      x :: IO ()
+      x = do
+        token <- getEnv "PERF_TOKEN"
+        let dbPath = "perf.sqlite3"
+        runSqlite dbPath $ runMigration M_eb64936e_3be1_4db1_b67a_a8085b055a71.migrateAll
+        dbLock <- RIO.newMVar dbPath
+        warpEnv M_54cc102c_1298_4573_9f71_911200afc710.App { M_54cc102c_1298_4573_9f71_911200afc710.dbLock = dbLock, M_54cc102c_1298_4573_9f71_911200afc710.token = T.pack token }
+
+      -- Needs the instances and record fields of:
+      --   M_6c2b2d03_8a71_42fe_bfd8_b905250493d3
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+a8ce63a5-4035-480f-8d06-419e3e19af21:
+  name: Perf.Web.Plot.defaultMasterShown
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      -- | How many master commits are shown, and loaded with the page, before the
+      -- user picks another count.
+      x :: Bool -> Int
+      x viewingMaster
+        | viewingMaster = 20
+        | otherwise = 3
+aae68d71-0fcc-4c76-adf0-963842d5c7bb:
+  name: Perf.DB.Materialize.loadBranchCommits
+  content_type: haskell-value
+  description: Ported from Perf.DB.Materialize.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import qualified Data.List as List
+      import Data.List.NonEmpty (NonEmpty)
+      import qualified Data.List.NonEmpty as NonEmpty
+      import Data.Map (Map)
+      import qualified Data.Map as Map
+      import Data.Set (Set)
+      import qualified Data.Set as Set
+      import Data.Text (Text)
+      import Data.Traversable
+      import Database.Esqueleto.Experimental
+      import qualified Database.Persist as Persist
+
+      -- | Most recent commits on a branch, returned in historical order (oldest first).
+      x :: Text -> Int -> M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331.T [Entity M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit]
+      x branchName maxCommits = do
+        commits <- select $ do
+          (branch :& mapping :& commit) <-
+            from $
+              table @M_eb64936e_3be1_4db1_b67a_a8085b055a71.Branch
+                `innerJoin` table @M_eb64936e_3be1_4db1_b67a_a8085b055a71.MapBranchCommit
+                  `on` ( \(branch :& mapping) ->
+                           branch ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.BranchId ==. mapping ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.MapBranchCommitBranchId
+                       )
+                `innerJoin` table @M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit
+                  `on` ( \(_branch :& mapping :& commit) ->
+                           mapping ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.MapBranchCommitCommitId ==. commit ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.CommitId
+                       )
+          where_ $ branch ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.BranchName ==. val branchName
+          orderBy [desc (mapping ^. M_eb64936e_3be1_4db1_b67a_a8085b055a71.MapBranchCommitId)]
+          limit (fromIntegral maxCommits)
+          pure commit
+        pure (reverse commits)
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+ae8756bd-200c-4894-9c3b-cc1cafb7e0cd:
+  name: Perf.DB.Materialize.loadBranchPlotData
+  content_type: haskell-value
+  description: Ported from Perf.DB.Materialize.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import qualified Data.List as List
+      import Data.List.NonEmpty (NonEmpty)
+      import qualified Data.List.NonEmpty as NonEmpty
+      import Data.Map (Map)
+      import qualified Data.Map as Map
+      import Data.Set (Set)
+      import qualified Data.Set as Set
+      import Data.Text (Text)
+      import Data.Traversable
+      import Database.Esqueleto.Experimental
+      import qualified Database.Persist as Persist
+
+      -- | Load master + branch series for plotting.
+      --
+      -- When @branchName == "master"@, @branchCommits@ is empty and @benchmarks@
+      -- contains only master data. Otherwise master metrics are merged into branch
+      -- subjects (master-only subjects are dropped).
+      x ::
+        Text ->
+        Int ->
+        Int ->
+        M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331.T (Maybe M_cabda994_e6c8_46c5_a1db_285c771aeff1.T)
+      x branchName branchLimit masterLimit = do
+        let isMaster = branchName == "master"
+        masterEntities <- M_aae68d71_0fcc_4c76_adf0_963842d5c7bb.x "master" masterLimit
+        branchEntities <-
+          if isMaster
+            then pure []
+            else M_aae68d71_0fcc_4c76_adf0_963842d5c7bb.x branchName branchLimit
+        let masterCommits = map entityVal masterEntities
+            branchCommits = map entityVal branchEntities
+            tableCommitEntities = if isMaster then masterEntities else branchEntities
+        case (isMaster, NonEmpty.nonEmpty masterEntities, NonEmpty.nonEmpty branchEntities) of
+          (True, Nothing, _) -> pure Nothing
+          (True, Just masterNE, _) -> do
+            benchmarks <- M_788f5fb0_42d0_45c3_9e63_44ff4a8258ca.x masterNE
+            pure $
+              Just
+                M_cabda994_e6c8_46c5_a1db_285c771aeff1.BranchPlotData
+                  { M_cabda994_e6c8_46c5_a1db_285c771aeff1.masterCommits = masterCommits,
+                    M_cabda994_e6c8_46c5_a1db_285c771aeff1.branchCommits = [],
+                    M_cabda994_e6c8_46c5_a1db_285c771aeff1.benchmarks = benchmarks,
+                    M_cabda994_e6c8_46c5_a1db_285c771aeff1.tableCommitEntities = tableCommitEntities
+                  }
+          (False, _, Nothing) -> pure Nothing
+          (False, Nothing, Just branchNE) -> do
+            benchmarks <- M_788f5fb0_42d0_45c3_9e63_44ff4a8258ca.x branchNE
+            pure $
+              Just
+                M_cabda994_e6c8_46c5_a1db_285c771aeff1.BranchPlotData
+                  { M_cabda994_e6c8_46c5_a1db_285c771aeff1.masterCommits = masterCommits,
+                    M_cabda994_e6c8_46c5_a1db_285c771aeff1.branchCommits = branchCommits,
+                    M_cabda994_e6c8_46c5_a1db_285c771aeff1.benchmarks = benchmarks,
+                    M_cabda994_e6c8_46c5_a1db_285c771aeff1.tableCommitEntities = tableCommitEntities
+                  }
+          (False, Just masterNE, Just branchNE) -> do
+            masterBenchmarks <- M_788f5fb0_42d0_45c3_9e63_44ff4a8258ca.x masterNE
+            branchBenchmarks <- M_788f5fb0_42d0_45c3_9e63_44ff4a8258ca.x branchNE
+            pure $
+              Just
+                M_cabda994_e6c8_46c5_a1db_285c771aeff1.BranchPlotData
+                  { M_cabda994_e6c8_46c5_a1db_285c771aeff1.masterCommits = masterCommits,
+                    M_cabda994_e6c8_46c5_a1db_285c771aeff1.branchCommits = branchCommits,
+                    M_cabda994_e6c8_46c5_a1db_285c771aeff1.benchmarks = M_84cb23c4_9641_4bd7_b396_3de52e7e1ff9.x masterBenchmarks branchBenchmarks,
+                    M_cabda994_e6c8_46c5_a1db_285c771aeff1.tableCommitEntities = tableCommitEntities
+                  }
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_cabda994_e6c8_46c5_a1db_285c771aeff1
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+b2651f26-2308-44bf-a4c7-924ed89b3dd5:
+  name: Perf.Types.Prim.GeneralFactor
+  content_type: haskell-type
+  description: Ported from Perf.Types.Prim.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Database.Persist.Sqlite
+      import Data.Text (Text)
+      import Lucid.Base (ToHtml)
+      import Data.String
+      import Yesod (PathPiece)
+
+      data T = GeneralFactor { name :: Text, value :: Text }
+        deriving (Eq, Ord, Show)
+b7b3f871-a732-48c1-a2c2-ff8f91f425de:
+  name: Perf.Web.Routes.getBranchCommitR
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: Text -> M_7258938c_1df2_44a5_bf02_b72afa59909a.T -> M_54cc102c_1298_4573_9f71_911200afc710.Handler (Html ())
+      x branch hash = do
+        mbranch <- M_9de82821_0783_40bd_8373_8cdd19455e0c.x $ selectFirst [M_eb64936e_3be1_4db1_b67a_a8085b055a71.BranchName ==. branch] []
+        case mbranch of
+          Nothing -> notFound
+          Just (Entity branchId _) -> do
+            mcommit <- M_9de82821_0783_40bd_8373_8cdd19455e0c.x $ selectFirst [M_eb64936e_3be1_4db1_b67a_a8085b055a71.CommitHash ==. hash] []
+            case mcommit of
+              Nothing -> notFound
+              Just (Entity commitId _) -> do
+                isMapped <-
+                  M_9de82821_0783_40bd_8373_8cdd19455e0c.x $
+                    selectFirst
+                      [ M_eb64936e_3be1_4db1_b67a_a8085b055a71.MapBranchCommitBranchId ==. branchId,
+                        M_eb64936e_3be1_4db1_b67a_a8085b055a71.MapBranchCommitCommitId ==. commitId
+                      ]
+                      []
+                case isMapped of
+                  Nothing -> notFound
+                  Just {} -> M_09487e21_a3af_4214_980d_bc9e06691672.x hash
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_7258938c_1df2_44a5_bf02_b72afa59909a
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+      --   M_8f2629ab_c54c_4bee_ae4c_eda3ebe53331
+ba21eeaf-d8b2-4cab-badd-81b828561862:
+  name: Perf.Web.Plot.metricText
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      x :: M_f5a17b84_f4f3_45b1_abb0_f642e184033e.T -> Text
+      x (M_f5a17b84_f4f3_45b1_abb0_f642e184033e.MetricLabel t) = t
+
+      -- Needs the instances and record fields of:
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+bd969fb2-783a-44c4-a8ce-966e441775c2:
+  name: Perf.Web.Plot.generateExternalPlots
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      x :: M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T Text M_39a9babc_f3b3_4386_904a_28e66b431efa.T -> Html ()
+      x benchmarks =
+        M_d1bc39bf_2d68_4d43_97bb_42b1f2e00cea.x
+          M_c39ff7df_50a7_41a2_90c6_2092c6a07931.MasterComparisonDisabled
+          Nothing
+          (M_24c805ec_2c87_4901_8ea5_5f671ffeba2e.x benchmarks)
+          id
+          (.mean)
+          (.stddev)
+          benchmarks
+
+      -- Needs the instances and record fields of:
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_39a9babc_f3b3_4386_904a_28e66b431efa
+      --   M_c39ff7df_50a7_41a2_90c6_2092c6a07931
+c3402951-293d-434f-bf1c-9c3e4b2b9c00:
+  name: Perf.Types.External.Result
+  content_type: haskell-type
+  description: |-
+    A result for a commit
+
+    Ported from Perf.Types.External.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import GHC.Generics (Generic)
+      import Data.Aeson (FromJSON)
+      import Data.Text (Text)
+
+      -- | A result for a commit
+      data T = Result
+        { benchmarks :: [M_92b4a53f_e8da_4481_9afc_2a98d8454d7d.T]
+        } deriving (Generic, Show, Eq)
+      instance FromJSON T
+
+      -- Needs the instances and record fields of:
+      --   M_92b4a53f_e8da_4481_9afc_2a98d8454d7d
+c39ff7df-50a7-41a2-90c6-2092c6a07931:
+  name: Perf.Web.Plot.MasterPlotContext
+  content_type: haskell-type
+  description: |-
+    Whether the "Show master branch commits" control is available.
+
+    Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      -- | Whether the "Show master branch commits" control is available.
+      data T key
+        = MasterComparisonDisabled
+        | MasterComparisonEnabled [key]
+c472f0a4-08fe-475b-b5a1-f47b40c55864:
+  name: Perf.Web.Plot.shortCommitLabel
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      x :: M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit -> Text
+      x commit =
+        T.take 8 $
+          case commit.commitHash of
+            M_7258938c_1df2_44a5_bf02_b72afa59909a.Hash h -> h
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_7258938c_1df2_44a5_bf02_b72afa59909a
+c535cf4a-1606-4204-b3d5-d10a478ef2ee:
+  name: Perf.Web.Plot.factorLegend_
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      x :: Text -> [(Text, Text)] -> Html ()
+      x chartId entries =
+        div_ [class_ "factor-lines"] do
+          Foldable.for_ (zip [0 :: Int ..] entries) \(idx, (color, name)) ->
+            div_ [class_ "factor-line"] do
+              button_
+                [ type_ "button",
+                  class_ "factor-toggle",
+                  title_ "Click to show or hide this line. Double-click to show only this line.",
+                  makeAttributes "data-chart-id" chartId,
+                  makeAttributes "data-trace-idx" (T.pack (show idx))
+                ]
+                do
+                  span_ [class_ "factor-swatch", style_ ("background-color: " <> color)] (pure ())
+                  span_ (toHtml name)
+c77618f1-8a0f-404f-88f9-196e24e56d0b:
+  name: Perf.Web.Plot.generateCommitPlots
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      x :: M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit M_eb64936e_3be1_4db1_b67a_a8085b055a71.Metric -> Html ()
+      x benchmarks =
+        M_9ec7edaa_3655_4b6d_a4be_e7c3c7de98a1.x
+          M_c39ff7df_50a7_41a2_90c6_2092c6a07931.MasterComparisonDisabled
+          Nothing
+          (M_24c805ec_2c87_4901_8ea5_5f671ffeba2e.x benchmarks)
+          benchmarks
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_c39ff7df_50a7_41a2_90c6_2092c6a07931
+ca619756-a6c6-4dd7-8266-e343fbde5161:
+  name: Perf.Types.External.Commit
+  content_type: haskell-type
+  description: |-
+    A commit pushed to us externally.
+
+    Ported from Perf.Types.External.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import GHC.Generics (Generic)
+      import Data.Aeson (FromJSON)
+      import Data.Text (Text)
+
+      -- | A commit pushed to us externally.
+      data T = Commit
+        { -- | What branch this was on
+          branch :: Text,
+          -- | Commit
+          commit :: Text,
+          -- | Result
+          result :: M_c3402951_293d_434f_bf1c_9c3e4b2b9c00.T
+        } deriving (Generic, Show, Eq)
+      instance FromJSON T
+
+      -- Needs the instances and record fields of:
+      --   M_c3402951_293d_434f_bf1c_9c3e4b2b9c00
+caa2a82e-5e74-4987-a234-b83bdb19284e:
+  name: Perf.Web.Plot.roundForChart
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      -- | Six significant digits are plenty for a chart and keep the JSON small.
+      x :: Double -> Double
+      x x
+        | x == 0 || isNaN x || isInfinite x = x
+        | digits >= 0 = fromInteger (round (x * 10 ^ digits)) / 10 ^ digits
+        | otherwise = fromInteger (round (x / 10 ^ negate digits)) * 10 ^ negate digits
+        where
+          digits = 5 - floor (logBase 10 (abs x)) :: Int
+cabda994-e6c8-46c5-a1db-285c771aeff1:
+  name: Perf.DB.Materialize.BranchPlotData
+  content_type: haskell-type
+  description: |-
+    Loaded plot series for a branch page / CLI report.
+
+    Ported from Perf.DB.Materialize.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import qualified Data.List as List
+      import Data.List.NonEmpty (NonEmpty)
+      import qualified Data.List.NonEmpty as NonEmpty
+      import Data.Map (Map)
+      import qualified Data.Map as Map
+      import Data.Set (Set)
+      import qualified Data.Set as Set
+      import Data.Text (Text)
+      import Data.Traversable
+      import Database.Esqueleto.Experimental
+      import qualified Database.Persist as Persist
+
+      -- | Loaded plot series for a branch page / CLI report.
+      data T = BranchPlotData
+        { masterCommits :: [M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit],
+          -- ^ Master commits in historical order (oldest first).
+          branchCommits :: [M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit],
+          -- ^ Current-branch commits in historical order; empty when viewing master.
+          benchmarks :: M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit M_eb64936e_3be1_4db1_b67a_a8085b055a71.Metric,
+          tableCommitEntities :: [Entity M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit]
+          -- ^ Commits for the branch commits table (historical order).
+        }
+
+      -- Needs the instances and record fields of:
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+d1bc39bf-2d68-4d43-97bb-42b1f2e00cea:
+  name: Perf.Web.Plot.generatePlotsWith
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      x ::
+        Ord key =>
+        M_c39ff7df_50a7_41a2_90c6_2092c6a07931.T key ->
+        Maybe Text ->
+        [key] ->
+        (key -> Text) ->
+        (metric -> Double) ->
+        (metric -> Double) ->
+        M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d.T key metric ->
+        Html ()
+      x masterCtx masterSeriesUrl branchKeys renderKey metricMean metricStddev benchmarks = do
+        let masterKeys = case masterCtx of
+              M_c39ff7df_50a7_41a2_90c6_2092c6a07931.MasterComparisonDisabled -> []
+              M_c39ff7df_50a7_41a2_90c6_2092c6a07931.MasterComparisonEnabled cs -> cs
+            masterEnabled = case masterCtx of
+              M_c39ff7df_50a7_41a2_90c6_2092c6a07931.MasterComparisonDisabled -> False
+              M_c39ff7df_50a7_41a2_90c6_2092c6a07931.MasterComparisonEnabled {} -> True
+            -- On master itself there is no trailing branch series.
+            viewingMaster = masterEnabled && null branchKeys
+            defaultMasterShow
+              | masterEnabled = M_a8ce63a5_4035_480f_8d06_419e3e19af21.x viewingMaster
+              | otherwise = 0
+            plotData =
+              object
+                [ "masterLabels" .= map renderKey masterKeys,
+                  "branchLabels" .= map renderKey branchKeys,
+                  "master" .= M_482e72cb_318b_4a4a_83f0_cc84071681ca.x metricMean metricStddev masterKeys benchmarks,
+                  "branch" .= M_482e72cb_318b_4a4a_83f0_cc84071681ca.x metricMean metricStddev branchKeys benchmarks,
+                  "fetchUrl" .= masterSeriesUrl
+                ]
+        unless (Map.null benchmarks) do
+          M_94c3777d_cdda_4ca2_a4ad_802813e71ab4.x masterEnabled defaultMasterShow (M_0b071872_5eee_4a8c_a13f_52bdaae32909.x viewingMaster)
+          -- The HTML parser ends a script at "</script", even inside a JSON string.
+          script_
+            [type_ "application/json", id_ "perf-plot-data"]
+            (T.replace "</" "<\\/" (M_f6a494a4_1522_423a_824e_cc8002347ef7.x plotData))
+        Foldable.for_ (zip [0 :: Int ..] (Map.toList benchmarks)) \(benchmarkIdx, (subject, tests)) -> do
+          let metrics =
+                M_54ac7ac5_41f2_4737_a853_a604c015d530.x $
+                  Set.fromList $
+                    concatMap Map.keys $
+                      Map.elems tests
+          div_
+            [ class_ "benchmark-subject",
+              makeAttributes "data-plot-title" (M_5c020b15_fcc8_4e4f_8cbe_f6afcdabf167.x subject),
+              -- Match the visible subject heading only (not metric labels like "time").
+              makeAttributes "data-search-text" (T.toLower (M_5c020b15_fcc8_4e4f_8cbe_f6afcdabf167.x subject))
+            ]
+            do
+              h2_ $ toHtml subject
+              div_ [class_ "chart-grid"] do
+                Foldable.for_ (zip [0 :: Int ..] metrics) \(metricIdx, metricLabel) -> do
+                  let chartLines =
+                        zip
+                          [factors | (factors, allMetrics) <- Map.toList tests, Map.member metricLabel allMetrics]
+                          (cycle M_1754475e_1a30_4551_b6e5_0dd734436080.x)
+                      traces =
+                        [ object
+                            [ "key" .= M_5473b146_00b7_418c_92a3_70eb38a951a9.x subject metricLabel factors,
+                              "name" .= M_329a7ebb_c3a7_4f8f_88fb_0c570723fe3a.x factors,
+                              "color" .= color
+                            ]
+                        | (factors, color) <- chartLines
+                        ]
+                      chartId = T.pack (show benchmarkIdx) <> "-" <> T.pack (show metricIdx)
+                      legendEntries = [(color, M_329a7ebb_c3a7_4f8f_88fb_0c570723fe3a.x factors) | (factors, color) <- chartLines]
+                  div_ [class_ "chart-cell"] do
+                    M_14574bc1_ee26_4658_92fb_c860fb7a10e8.x
+                      M_9c5c9294_2a39_41ad_8feb_a977f4941680.ChartOptions
+                        { M_9c5c9294_2a39_41ad_8feb_a977f4941680.chartId = chartId,
+                          M_9c5c9294_2a39_41ad_8feb_a977f4941680.traces = toJSON traces,
+                          M_9c5c9294_2a39_41ad_8feb_a977f4941680.layout = M_7b4b18b3_1c98_4126_ade5_01ca492b1ef9.x metricLabel,
+                          M_9c5c9294_2a39_41ad_8feb_a977f4941680.heightPx = 360
+                        }
+                    M_c535cf4a_1606_4204_b3d5_d10a478ef2ee.x chartId legendEntries
+        unless (Map.null benchmarks) do
+          style_ M_44728369_51ed_4350_a8a4_1c1e9a5f912d.x
+          -- Script must run after plot containers are in the DOM.
+          script_ M_9b719739_56ee_42c2_800a_15a2b0b900ed.x
+
+      -- Needs the instances and record fields of:
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+      --   M_0de32dc0_cc9f_4e51_9869_4cfcc5f1d69d
+      --   M_b2651f26_2308_44bf_a4c7_924ed89b3dd5
+      --   M_9c5c9294_2a39_41ad_8feb_a977f4941680
+      --   M_c39ff7df_50a7_41a2_90c6_2092c6a07931
+d7da04b4-8291-4c7f-9955-9d01af465436:
+  name: Perf.Web.Routes.generatePluralMetric
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: Map M_eb64936e_3be1_4db1_b67a_a8085b055a71.Commit M_eb64936e_3be1_4db1_b67a_a8085b055a71.Metric -> Html ()
+      x metrics0 = do
+        td_ do
+          div_ do
+            table_ $ do
+              let stddev = foldl1 max $ map (.metricStddev) $ metrics
+              property (Just stddev) M_788a20af_5a1c_41d0_bf42_2fc2d46c8177.Bold "mean" (.metricMean)
+              property Nothing M_788a20af_5a1c_41d0_bf42_2fc2d46c8177.Small "σ" (.metricStddev)
+              property Nothing M_788a20af_5a1c_41d0_bf42_2fc2d46c8177.Small "min" (.metricRangeLower)
+              property Nothing M_788a20af_5a1c_41d0_bf42_2fc2d46c8177.Small "max" (.metricRangeUpper)
+        where
+          metrics = List.sortBy (RIO.comparing $ RIO.Down . (.metricTestId)) $ Map.elems metrics0
+          property mstddev style label accessor = do
+            let textWrapper = case style of
+                  M_788a20af_5a1c_41d0_bf42_2fc2d46c8177.Bold -> strong_
+                  M_788a20af_5a1c_41d0_bf42_2fc2d46c8177.Small -> small_
+            tr_ $ do
+              td_ $ textWrapper $ em_ label
+              td_ $ textWrapper $ do
+                let diff = foldl1 (-) $ map accessor $ metrics
+                if length metrics > 1 && diff /= 0
+                  then do
+                    sequence_ $
+                      List.intersperse "-" $
+                        map (M_13b568a9_7ce2_4fdc_9683_6ecf7e809426.x . accessor) $
+                          metrics
+                    "="
+                    case mstddev of
+                      Just stddev
+                        | abs diff < stddev ->
+                            M_f7e8a472_ae6a_4146_a556_8dc0695fbdfa.x "grey" $ M_13b568a9_7ce2_4fdc_9683_6ecf7e809426.x $ diff
+                        | otherwise ->
+                            M_f7e8a472_ae6a_4146_a556_8dc0695fbdfa.x "red" $ M_13b568a9_7ce2_4fdc_9683_6ecf7e809426.x $ diff
+                      Nothing ->
+                        M_f7e8a472_ae6a_4146_a556_8dc0695fbdfa.x "purple" $ M_13b568a9_7ce2_4fdc_9683_6ecf7e809426.x $ diff
+                  else
+                    sequence_ $
+                      map (M_13b568a9_7ce2_4fdc_9683_6ecf7e809426.x . accessor) $
+                        take 1 metrics
+
+      -- Needs the instances and record fields of:
+      --   M_eb64936e_3be1_4db1_b67a_a8085b055a71
+      --   M_788a20af_5a1c_41d0_bf42_2fc2d46c8177
+e3ac2839-d53f-48e4-81a3-b30dd8191a15:
+  name: Perf.Types.Prim.SubjectName
+  content_type: haskell-type
+  description: Ported from Perf.Types.Prim.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Database.Persist.Sqlite
+      import Data.Text (Text)
+      import Lucid.Base (ToHtml)
+      import Data.String
+      import Yesod (PathPiece)
+
+      newtype T = SubjectName Text
+        deriving newtype (Show, Eq, Ord, PersistField, PersistFieldSql, IsString, Read, ToHtml, PathPiece)
+eb64936e-3be1-4db1-b67a-a8085b055a71:
+  name: Perf.Types.DB.migrateAll+
+  content_type: haskell-value
+  description: 'Ported from Perf.Types.DB. Declares: migrateAll, BenchmarkSubject,
+    MetricTestId, FactorValue, FactorName, BenchmarkCommitId, BenchmarkId, TestBenchmarkId,
+    TestId, FactorTestId, MapBranchCommitId, BranchName, CommitId, MapBranchCommitCommitId,
+    MapBranchCommitBranchId, BranchId, MapBranchCommit, Branch, Metric, Factor, Test,
+    Commit, Benchmark, CommitHash, entityDefListFormigrateAll, BranchCreatedAt, BranchKey,
+    UniqueBranch, CommitCreatedAt, CommitKey, UniqueCommit, MapBranchCommitKey, UniqueMapBranchCommit,
+    BenchmarkKey, TestKey, FactorId, FactorKey, MetricStddev, MetricMean, MetricRangeUpper,
+    MetricRangeLower, MetricName, MetricId, MetricKey.'
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TemplateHaskell, TypeFamilies, UndecidableInstances, DataKinds, NoMonomorphismRestriction #-}
+      import Database.Persist.TH
+      import Database.Persist.Sqlite
+      import Data.Time (UTCTime)
+      import Data.Text (Text)
+      import Control.Monad.Trans.Resource
+      import Control.Monad.Trans.Reader
+      import Control.Monad.Logger
+
+
+      type Hash = M_7258938c_1df2_44a5_bf02_b72afa59909a.T
+      type MetricLabel = M_f5a17b84_f4f3_45b1_abb0_f642e184033e.T
+      type SubjectName = M_e3ac2839_d53f_48e4_81a3_b30dd8191a15.T
+      share [mkPersist sqlSettings, mkMigrate "migrateAll"] [persistLowerCase|
+      Branch
+        name Text
+        createdAt UTCTime
+        UniqueBranch name
+        deriving Show
+
+      Commit
+        hash Hash
+        createdAt UTCTime
+        UniqueCommit hash
+        deriving Show
+        deriving Eq
+
+      MapBranchCommit
+        branchId BranchId
+        commitId CommitId
+        UniqueMapBranchCommit branchId commitId
+        deriving Show
+        deriving Eq
+
+      Benchmark
+        commitId CommitId
+        subject SubjectName
+        deriving Show
+
+      Test
+        benchmarkId BenchmarkId
+        deriving Show
+
+      Factor
+        testId TestId
+        name Text
+        value Text
+        deriving Show
+        deriving Eq
+        deriving Ord
+
+      Metric
+        testId TestId
+        name MetricLabel
+        rangeLower Double
+        rangeUpper Double
+        mean Double
+        stddev Double
+        deriving Show
+      |]
+
+      instance Ord Commit where
+        compare c1 c2 =
+         compare c1.commitCreatedAt c2.commitCreatedAt
+         `mappend`
+         compare c1.commitHash c2.commitHash
+
+      -- This cell is its declarations above; x is only here to name it.
+      x :: ()
+      x = ()
+
+      -- Needs the instances and record fields of:
+      --   M_e3ac2839_d53f_48e4_81a3_b30dd8191a15
+      --   M_7258938c_1df2_44a5_bf02_b72afa59909a
+      --   M_f5a17b84_f4f3_45b1_abb0_f642e184033e
+f4395ea0-9fef-4d26-94c0-879d10fc9858:
+  name: Perf.Web.Plot.maxMasterCommits
+  content_type: haskell-value
+  description: Ported from Perf.Web.Plot.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.Foldable qualified as Foldable
+      import Data.List (sortBy)
+      import Data.Map qualified as Map
+      import Data.Ord (comparing)
+      import Data.Set (Set)
+      import Data.Set qualified as Set
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Control.Monad
+      import Lucid
+      import Lucid.Base (makeAttributes)
+      import NeatInterpolation (trimming)
+
+      -- | How many master commits to load when viewing master.
+      x :: Int
+      x = maximum (M_0b071872_5eee_4a8c_a13f_52bdaae32909.x True)
+f4ed9b9d-e94f-461d-890b-45862da90dd9:
+  name: Perf.Web.Routes.getHomeR
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: M_54cc102c_1298_4573_9f71_911200afc710.Handler ()
+      x = redirect $ M_54cc102c_1298_4573_9f71_911200afc710.BranchR "master"
+
+      -- Needs the instances and record fields of:
+      --   M_54cc102c_1298_4573_9f71_911200afc710
+f5a17b84-f4f3-45b1-abb0-f642e184033e:
+  name: Perf.Types.Prim.MetricLabel
+  content_type: haskell-type
+  description: Ported from Perf.Types.Prim.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Database.Persist.Sqlite
+      import Data.Text (Text)
+      import Lucid.Base (ToHtml)
+      import Data.String
+      import Yesod (PathPiece)
+
+      newtype T = MetricLabel Text
+        deriving newtype (Show, Eq, Ord, PersistField, PersistFieldSql, IsString, Read, ToHtml, PathPiece)
+f6a494a4-1522-423a-824e-cc8002347ef7:
+  name: Perf.Web.Chart.encode'
+  content_type: haskell-value
+  description: Ported from Perf.Web.Chart.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Aeson
+      import Data.ByteString.Lazy as L
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Data.Text.Encoding qualified as T
+      import Lucid
+      import Lucid.Base (makeAttributes)
+
+      x :: ToJSON a => a -> Text
+      x = T.decodeUtf8 . L.toStrict . encode
+f7e8a472-ae6a-4146-a556-8dc0695fbdfa:
+  name: Perf.Web.Routes.colorize
+  content_type: haskell-value
+  description: Ported from Perf.Web.Routes.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import Data.Coerce
+      import Data.Containers.ListUtils qualified as List
+      import Data.Foldable
+      import Data.List qualified as List
+      import Data.List.NonEmpty qualified as NonEmpty
+      import Data.Map (Map)
+      import Data.Map qualified as Map
+      import Data.Maybe
+      import Data.Set (Set)
+      import Data.Text (Text)
+      import Data.Text qualified as T
+      import Database.Persist
+      import Lucid.Base
+      import RIO qualified
+      import Text.Printf
+      import Yesod hiding (Html, toHtml)
+      import           Control.Monad.Reader
+      import           Lucid hiding (for_)
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+
+      x :: Monad m => Text -> HtmlT m () -> HtmlT m ()
+      x color s = span_ [style_ ("color: " <> color)] s
+fe559484-ee8d-4cbf-bd92-67b09e0a3640:
+  name: Perf.Types.External.Factor
+  content_type: haskell-type
+  description: |-
+    Represents a single factor in a test
+
+    Ported from Perf.Types.External.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, OverloadedStrings, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies #-}
+      import GHC.Generics (Generic)
+      import Data.Aeson (FromJSON)
+      import Data.Text (Text)
+
+      -- | Represents a single factor in a test
+      data T = Factor
+        { -- | What aspect is being varied
+          factor :: Text,
+          -- | The value of this factor (can represent both text and numbers)
+          value :: Text
+        } deriving (Generic, Show, Eq)
+      instance FromJSON T
+fe9213c2-3f9b-451d-a075-bb0964602d5f:
+  name: Yesod.Lucid.instances:51
+  content_type: haskell-value
+  description: Ported from Yesod.Lucid. Instances only.
+  attributes:
+    ported-source: |
+      {-# LANGUAGE GHC2021, BlockArguments, DuplicateRecordFields, NamedFieldPuns, DeriveGeneric, DerivingStrategies, DeriveAnyClass, TypeApplications, OverloadedRecordDot, ViewPatterns, LambdaCase, ExplicitNamespaces, QuasiQuotes, TypeFamilies, TypeSynonymInstances, FlexibleInstances, OverloadedStrings #-}
+      {-# OPTIONS_GHC -fno-warn-orphans #-}
+      import Data.Functor.Identity
+      import           Control.Monad.Reader
+      import           Data.Text (Text)
+      import           Lucid hiding (for_)
+      import           Lucid.Base
+      import           Yesod (ToTypedContent, MonadHandler, ToContent, Route, HandlerSite,
+                              TypedContent, HasContentType(..))
+      import qualified Yesod as Y
+
+      instance ToTypedContent (Html ()) where
+        toTypedContent m =
+          Y.TypedContent (getContentType (Just m))
+          (Y.toContent m)
+
+      instance HasContentType (Html ()) where
+        getContentType _ = "text/html"
+
+      -- This cell is its declarations above; x is only here to name it.
+      x :: ()
+      x = ()
+
+      -- Needs the instances and record fields of:
+      --   M_1451c568_d7e8_4203_b168_baec3af4bce3
